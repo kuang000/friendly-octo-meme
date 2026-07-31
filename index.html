@@ -1,0 +1,3884 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>小孙健康工作台</title>
+  <meta name="theme-color" content="#2f5f3a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="小孙健康工作台" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "幼圆", "YouYuan", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Arial Rounded MT Bold", Arial, sans-serif;
+      font-weight: 700;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 24px 24px, rgba(255, 255, 255, 0.92) 0 5px, transparent 6px),
+        radial-gradient(circle at 58px 58px, rgba(255, 111, 159, 0.26) 0 7px, transparent 8px),
+        radial-gradient(ellipse at 16% 18%, rgba(255, 111, 159, 0.38) 0 42px, transparent 43px),
+        radial-gradient(circle at 18% 74%, rgba(255, 210, 225, 0.72) 0 15px, transparent 16px),
+        radial-gradient(circle at 85% 12%, rgba(255, 255, 255, 0.86) 0 9px, transparent 10px),
+        radial-gradient(circle at 78% 82%, rgba(255, 244, 190, 0.68) 0 16px, transparent 17px),
+        linear-gradient(135deg, #ffe0ec 0%, #ffc1d7 42%, #fff0c8 100%);
+      background-size: 82px 82px, 82px 82px, auto, auto, auto, auto, auto;
+      color: #74331f;
+      letter-spacing: 0.5px;
+    }
+
+    .workspace {
+      display: flex;
+      min-height: 100vh;
+      padding: 24px;
+      gap: 24px;
+      position: relative;
+    }
+
+    .sidebar {
+      width: 290px;
+      padding: 24px;
+      border-radius: 28px;
+      background: rgba(255, 232, 240, 0.95);
+      border: 2px solid rgba(255, 139, 178, 0.78);
+      box-shadow: 0 20px 60px rgba(219, 39, 119, 0.16);
+      backdrop-filter: blur(16px);
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .sidebar::after {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      left: -42px;
+      bottom: -42px;
+      border-radius: 50%;
+      background: rgba(255, 145, 176, 0.28);
+    }
+
+    .sidebar h1 {
+      margin-bottom: 28px;
+      font-size: 27px;
+      color: #d7336c;
+      position: relative;
+      z-index: 1;
+      text-shadow: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+
+    .menu-button {
+      width: 100%;
+      border: 0;
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
+      background: #fff7fb;
+      color: #d7336c;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 10px 24px rgba(219, 39, 119, 0.12);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .menu-button:hover,
+    .menu-button.active {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #ff9dbc, #ff5f92);
+      color: #ffffff;
+      box-shadow: 0 16px 34px rgba(219, 39, 119, 0.24);
+    }
+
+    .menu-button:active {
+      transform: translateY(0);
+    }
+
+
+    .menu-button.has-progress {
+      display: grid;
+      gap: 9px;
+      padding-bottom: 14px;
+    }
+
+    .menu-button-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .menu-progress-track {
+      display: block;
+      width: 100%;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 228, 239, 0.92);
+      border: 1px solid rgba(255, 139, 178, 0.72);
+    }
+
+    .menu-progress-bar {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffb1c9, #ff5f92);
+      transition: width 0.25s ease;
+    }
+
+    .menu-button:hover .menu-progress-track,
+    .menu-button.active .menu-progress-track {
+      background: rgba(255, 255, 255, 0.34);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
+    .menu-button:hover .menu-progress-bar,
+    .menu-button.active .menu-progress-bar {
+      background: #ffffff;
+    }
+
+    .hint {
+      margin-top: 16px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #8a3a28;
+      position: relative;
+      z-index: 1;
+    }
+
+    .nav-progress {
+      margin: -8px 0 14px;
+      padding: 9px 12px 11px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.58);
+      border: 1px solid rgba(255, 139, 178, 0.72);
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 8px 18px rgba(219, 39, 119, 0.1);
+    }
+
+    .nav-progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      color: #d7336c;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .nav-progress-track {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #ffe4ef;
+      border: 1px solid rgba(255, 139, 178, 0.88);
+    }
+
+    .nav-progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffb1c9, #ff5f92);
+      transition: width 0.25s ease;
+    }
+
+    .pet-panel {
+      margin-top: 18px;
+      padding: 18px 14px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px dashed #ff8db0;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      box-shadow: 0 12px 28px rgba(219, 39, 119, 0.12);
+    }
+
+    .pet-panel h2 {
+      margin-bottom: 10px;
+      color: #c2255c;
+      font-size: 18px;
+      text-shadow: none;
+    }
+
+    .golden-cat {
+      width: 160px;
+      height: 150px;
+      margin: 8px auto 12px;
+      position: relative;
+      perspective: 700px;
+      transform-style: preserve-3d;
+      animation: catFloat 2.65s ease-in-out infinite;
+    }
+
+    .golden-cat::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 0;
+      width: 118px;
+      height: 20px;
+      transform: translateX(-50%) rotateX(64deg);
+      border-radius: 50%;
+      background: rgba(112, 61, 20, 0.22);
+      filter: blur(3px);
+      animation: catShadow 2.65s ease-in-out infinite;
+    }
+
+    .golden-cat::after {
+      content: "";
+      position: absolute;
+      right: 8px;
+      bottom: 42px;
+      width: 70px;
+      height: 25px;
+      border-radius: 999px;
+      border: 8px solid #c98532;
+      border-left-color: transparent;
+      border-bottom-color: #a76522;
+      transform: rotate(-18deg) translateZ(-12px);
+      transform-origin: left center;
+      animation: tailWag 1.85s ease-in-out infinite;
+      filter: drop-shadow(0 7px 8px rgba(122, 73, 24, 0.24));
+      z-index: 1;
+    }
+
+    @keyframes catFloat {
+      0%, 100% {
+        transform: rotateX(7deg) rotateY(-11deg) translateY(0) translateX(0);
+      }
+
+      50% {
+        transform: rotateX(2deg) rotateY(10deg) translateY(-9px) translateX(2px);
+      }
+    }
+
+    @keyframes catShadow {
+      0%, 100% {
+        opacity: 0.26;
+        transform: translateX(-50%) rotateX(64deg) scale(1);
+      }
+
+      50% {
+        opacity: 0.15;
+        transform: translateX(-50%) rotateX(64deg) scale(0.86);
+      }
+    }
+
+    @keyframes tailWag {
+      0%, 100% {
+        transform: rotate(-18deg) translateZ(-12px);
+      }
+
+      50% {
+        transform: rotate(22deg) translateZ(-12px);
+      }
+    }
+
+    @keyframes blink {
+      0%, 90%, 100% {
+        transform: scaleY(1);
+      }
+
+      94% {
+        transform: scaleY(0.12);
+      }
+    }
+
+    @keyframes leftEarTwitch {
+      0%, 84%, 100% {
+        transform: rotate(36deg) translateZ(20px);
+      }
+
+      88% {
+        transform: rotate(24deg) translateZ(22px);
+      }
+    }
+
+    @keyframes rightEarTwitch {
+      0%, 80%, 100% {
+        transform: rotate(54deg) translateZ(20px);
+      }
+
+      86% {
+        transform: rotate(66deg) translateZ(22px);
+      }
+    }
+
+    .cat-ear {
+      position: absolute;
+      top: 27px;
+      width: 34px;
+      height: 38px;
+      background:
+        radial-gradient(circle at 52% 57%, #ffd89a 0 8px, transparent 9px),
+        linear-gradient(145deg, #f5c06a, #c7822b);
+      border: 3px solid #8f551d;
+      z-index: 3;
+      box-shadow: inset -4px -4px 8px rgba(116, 65, 18, 0.18), 0 6px 12px rgba(122, 73, 24, 0.18);
+    }
+
+    .cat-ear.left {
+      left: 42px;
+      border-radius: 10px 0 10px 0;
+      transform: rotate(36deg) translateZ(20px);
+      animation: leftEarTwitch 3.4s ease-in-out infinite;
+    }
+
+    .cat-ear.right {
+      right: 42px;
+      border-radius: 0 10px 0 10px;
+      transform: rotate(54deg) translateZ(20px);
+      animation: rightEarTwitch 3.1s ease-in-out infinite;
+    }
+
+    .cat-body {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      width: 126px;
+      height: 96px;
+      transform: translateX(-50%) rotateX(8deg) translateZ(-8px);
+      border-radius: 50% 50% 44% 44%;
+      background:
+        radial-gradient(circle at 38% 28%, rgba(255, 240, 205, 0.76) 0 12px, transparent 13px),
+        linear-gradient(135deg, #f7c777 0%, #d7963a 45%, #aa6825 100%);
+      border: 3px solid #8f551d;
+      box-shadow: inset -14px -12px 22px rgba(99, 53, 15, 0.2), inset 12px 10px 20px rgba(255, 239, 196, 0.44), 0 18px 22px rgba(122, 73, 24, 0.24);
+      z-index: 1;
+    }
+
+    .cat-body::before,
+    .cat-body::after {
+      content: "";
+      position: absolute;
+      bottom: -9px;
+      width: 28px;
+      height: 26px;
+      border-radius: 45% 45% 50% 50%;
+      background: linear-gradient(145deg, #f6c875, #c98532);
+      border: 3px solid #8f551d;
+      box-shadow: inset -5px -4px 8px rgba(99, 53, 15, 0.18);
+    }
+
+    .cat-body::before {
+      left: 30px;
+    }
+
+    .cat-body::after {
+      right: 30px;
+    }
+
+    .cat-face {
+      position: absolute;
+      left: 50%;
+      top: 35px;
+      width: 88px;
+      height: 78px;
+      transform: translateX(-50%) translateZ(46px) rotateX(-5deg) rotateY(-4deg);
+      border-radius: 50% 50% 43% 43%;
+      background:
+        linear-gradient(90deg, transparent 0 28%, rgba(119, 72, 21, 0.13) 29% 32%, transparent 33% 46%, rgba(119, 72, 21, 0.12) 47% 53%, transparent 54% 67%, rgba(119, 72, 21, 0.13) 68% 71%, transparent 72%),
+        radial-gradient(circle at 31% 40%, #fff2d6 0 7px, transparent 8px),
+        radial-gradient(circle at 69% 40%, #fff2d6 0 7px, transparent 8px),
+        linear-gradient(135deg, #f8ca75 0%, #d89535 58%, #b77228 100%);
+      border: 3px solid #8f551d;
+      z-index: 4;
+      box-shadow: inset -9px -8px 16px rgba(99, 53, 15, 0.18), inset 10px 8px 16px rgba(255, 242, 208, 0.55), 0 12px 18px rgba(122, 73, 24, 0.22);
+    }
+
+    .cat-face::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 4px;
+      width: 36px;
+      height: 23px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background:
+        linear-gradient(90deg, transparent 0 20%, rgba(105, 61, 15, 0.18) 21% 29%, transparent 30% 45%, rgba(105, 61, 15, 0.2) 46% 54%, transparent 55% 70%, rgba(105, 61, 15, 0.18) 71% 79%, transparent 80%);
+    }
+
+    .cat-face::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      width: 34px;
+      height: 20px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(255, 244, 220, 0.68);
+    }
+
+    .cat-eye {
+      position: absolute;
+      top: 34px;
+      width: 9px;
+      height: 13px;
+      border-radius: 58% 42% 58% 42%;
+      background: #2f1d10;
+      z-index: 5;
+      box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.5) inset;
+      transform-origin: center;
+      animation: blink 3.8s infinite;
+    }
+
+    .cat-eye.left {
+      left: 28px;
+    }
+
+    .cat-eye.right {
+      right: 28px;
+    }
+
+    .cat-nose {
+      position: absolute;
+      left: 50%;
+      top: 48px;
+      width: 8px;
+      height: 6px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #e85d8b;
+      z-index: 6;
+    }
+
+    .cat-mouth {
+      position: absolute;
+      left: 50%;
+      top: 55px;
+      width: 22px;
+      height: 10px;
+      transform: translateX(-50%);
+      border-bottom: 3px solid #7c3a18;
+      border-radius: 0 0 24px 24px;
+      z-index: 6;
+    }
+
+    .cat-whiskers {
+      position: absolute;
+      left: 50%;
+      top: 52px;
+      width: 76px;
+      height: 20px;
+      transform: translateX(-50%);
+      z-index: 6;
+      background:
+        linear-gradient(10deg, transparent 38%, #7c3a18 39% 43%, transparent 44%) left center / 31px 9px no-repeat,
+        linear-gradient(-10deg, transparent 38%, #7c3a18 39% 43%, transparent 44%) left 10px / 31px 9px no-repeat,
+        linear-gradient(-10deg, transparent 38%, #7c3a18 39% 43%, transparent 44%) right center / 31px 9px no-repeat,
+        linear-gradient(10deg, transparent 38%, #7c3a18 39% 43%, transparent 44%) right 10px / 31px 9px no-repeat;
+    }
+
+    .golden-cat.realistic {
+      width: 200px;
+      height: 200px;
+      margin: 10px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      perspective: none;
+      transform-style: flat;
+      animation: realisticCatFloat 3s ease-in-out infinite;
+    }
+
+    .golden-cat.realistic::before {
+      width: 140px;
+      height: 16px;
+      bottom: 2px;
+      background: rgba(93, 50, 25, 0.18);
+      filter: blur(6px);
+      animation: none;
+      transform: translateX(-50%) scaleX(1);
+    }
+
+    .golden-cat.realistic::after {
+      display: none;
+    }
+
+    .cat-photo {
+      width: 180px;
+      height: 180px;
+      object-fit: contain;
+      object-position: center;
+      border-radius: 28px;
+      border: 4px solid #ffd0e6;
+      background: #fff;
+      padding: 0;
+      box-shadow: 0 14px 24px rgba(122, 73, 24, 0.2);
+      transform: none;
+      animation: none;
+    }
+
+    @keyframes realisticCatFloat {
+      0%, 100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-6px);
+      }
+    }
+
+    .golden-cat.desktop-pet {
+      width: 170px;
+      height: 172px;
+      margin-top: 4px;
+      animation: desktopPetBounce 2.2s ease-in-out infinite;
+    }
+
+    .golden-cat.desktop-pet::before {
+      width: 118px;
+      height: 18px;
+      bottom: 2px;
+      background: rgba(93, 50, 25, 0.16);
+      filter: blur(5px);
+      animation: desktopPetShadow 2.2s ease-in-out infinite;
+    }
+
+    .golden-cat.desktop-pet::after {
+      display: none;
+    }
+
+    .desktop-cat {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      width: 138px;
+      height: 140px;
+      transform: translateX(-50%);
+      transform-style: preserve-3d;
+    }
+
+    .desktop-tail {
+      position: absolute;
+      right: 2px;
+      bottom: 38px;
+      width: 70px;
+      height: 26px;
+      border-radius: 999px;
+      border: 9px solid #d69a43;
+      border-left-color: transparent;
+      border-bottom-color: #a86424;
+      transform-origin: 8px center;
+      animation: desktopTailSwing 1.15s ease-in-out infinite;
+      z-index: 1;
+      filter: drop-shadow(0 7px 8px rgba(122, 73, 24, 0.2));
+    }
+
+    .desktop-body {
+      position: absolute;
+      left: 50%;
+      bottom: 11px;
+      width: 104px;
+      height: 88px;
+      transform: translateX(-50%);
+      border-radius: 48% 48% 42% 42%;
+      background:
+        linear-gradient(90deg, transparent 0 20%, rgba(111, 66, 20, 0.15) 21% 25%, transparent 26% 45%, rgba(111, 66, 20, 0.13) 46% 52%, transparent 53% 73%, rgba(111, 66, 20, 0.15) 74% 78%, transparent 79%),
+        radial-gradient(circle at 43% 34%, rgba(255, 239, 196, 0.75) 0 18px, transparent 19px),
+        linear-gradient(145deg, #f7c774 0%, #d79538 58%, #a66322 100%);
+      border: 3px solid #8f551d;
+      box-shadow: inset -10px -12px 18px rgba(96, 53, 18, 0.2), inset 10px 10px 16px rgba(255, 240, 204, 0.42), 0 12px 18px rgba(122, 73, 24, 0.18);
+      z-index: 2;
+    }
+
+    .desktop-head {
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      width: 82px;
+      height: 72px;
+      transform: translateX(-50%);
+      border-radius: 48% 48% 43% 43%;
+      background:
+        linear-gradient(90deg, transparent 0 22%, rgba(111, 66, 20, 0.16) 23% 28%, transparent 29% 46%, rgba(111, 66, 20, 0.15) 47% 53%, transparent 54% 71%, rgba(111, 66, 20, 0.16) 72% 77%, transparent 78%),
+        radial-gradient(circle at 33% 45%, #fff1d2 0 7px, transparent 8px),
+        radial-gradient(circle at 67% 45%, #fff1d2 0 7px, transparent 8px),
+        linear-gradient(145deg, #f7c774 0%, #dc9b3e 62%, #ad6c27 100%);
+      border: 3px solid #8f551d;
+      box-shadow: inset -7px -7px 14px rgba(96, 53, 18, 0.18), inset 8px 7px 14px rgba(255, 240, 204, 0.48), 0 10px 15px rgba(122, 73, 24, 0.2);
+      z-index: 5;
+      animation: desktopHeadTilt 2.2s ease-in-out infinite;
+    }
+
+    .desktop-ear {
+      position: absolute;
+      top: -13px;
+      width: 30px;
+      height: 34px;
+      background:
+        radial-gradient(circle at 52% 58%, #ffd89a 0 7px, transparent 8px),
+        linear-gradient(145deg, #f4bd62, #c7822b);
+      border: 3px solid #8f551d;
+      z-index: 4;
+      box-shadow: inset -3px -3px 7px rgba(96, 53, 18, 0.16);
+    }
+
+    .desktop-ear.left {
+      left: 10px;
+      border-radius: 9px 0 9px 0;
+      transform: rotate(36deg);
+      animation: desktopLeftEar 2.8s ease-in-out infinite;
+    }
+
+    .desktop-ear.right {
+      right: 10px;
+      border-radius: 0 9px 0 9px;
+      transform: rotate(54deg);
+      animation: desktopRightEar 2.5s ease-in-out infinite;
+    }
+
+    .desktop-eye {
+      position: absolute;
+      top: 31px;
+      width: 8px;
+      height: 12px;
+      border-radius: 50%;
+      background: #2d1b0f;
+      box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.55);
+      animation: desktopBlink 3.5s infinite;
+      z-index: 6;
+    }
+
+    .desktop-eye.left {
+      left: 25px;
+    }
+
+    .desktop-eye.right {
+      right: 25px;
+    }
+
+    .desktop-nose {
+      position: absolute;
+      left: 50%;
+      top: 45px;
+      width: 8px;
+      height: 6px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #e85d8b;
+      z-index: 6;
+    }
+
+    .desktop-mouth {
+      position: absolute;
+      left: 50%;
+      top: 52px;
+      width: 20px;
+      height: 9px;
+      transform: translateX(-50%);
+      border-bottom: 3px solid #7c3a18;
+      border-radius: 0 0 20px 20px;
+      z-index: 6;
+    }
+
+    .desktop-arm,
+    .desktop-leg {
+      position: absolute;
+      background: linear-gradient(145deg, #f5c16a, #c98532);
+      border: 3px solid #8f551d;
+      box-shadow: inset -4px -4px 8px rgba(96, 53, 18, 0.16);
+      z-index: 4;
+    }
+
+    .desktop-arm {
+      top: 70px;
+      width: 24px;
+      height: 52px;
+      border-radius: 999px;
+      transform-origin: top center;
+    }
+
+    .desktop-arm.left {
+      left: 22px;
+      animation: desktopLeftArm 1.05s ease-in-out infinite;
+    }
+
+    .desktop-arm.right {
+      right: 22px;
+      animation: desktopRightArm 1.05s ease-in-out infinite;
+    }
+
+    .desktop-leg {
+      bottom: 0;
+      width: 28px;
+      height: 34px;
+      border-radius: 45% 45% 50% 50%;
+      transform-origin: top center;
+    }
+
+    .desktop-leg.left {
+      left: 42px;
+      animation: desktopLeftLeg 1.2s ease-in-out infinite;
+    }
+
+    .desktop-leg.right {
+      right: 42px;
+      animation: desktopRightLeg 1.2s ease-in-out infinite;
+    }
+
+    @keyframes desktopPetBounce {
+      0%, 100% {
+        transform: translateY(0) rotate(-1deg);
+      }
+
+      50% {
+        transform: translateY(-7px) rotate(1deg);
+      }
+    }
+
+    @keyframes desktopPetShadow {
+      0%, 100% {
+        opacity: 0.24;
+        transform: translateX(-50%) rotateX(64deg) scale(1);
+      }
+
+      50% {
+        opacity: 0.14;
+        transform: translateX(-50%) rotateX(64deg) scale(0.86);
+      }
+    }
+
+    @keyframes desktopHeadTilt {
+      0%, 100% {
+        transform: translateX(-50%) rotate(-4deg);
+      }
+
+      50% {
+        transform: translateX(-50%) rotate(5deg);
+      }
+    }
+
+    @keyframes desktopTailSwing {
+      0%, 100% {
+        transform: rotate(-24deg);
+      }
+
+      50% {
+        transform: rotate(24deg);
+      }
+    }
+
+    @keyframes desktopLeftArm {
+      0%, 100% {
+        transform: rotate(18deg);
+      }
+
+      50% {
+        transform: rotate(-18deg);
+      }
+    }
+
+    @keyframes desktopRightArm {
+      0%, 100% {
+        transform: rotate(-18deg);
+      }
+
+      50% {
+        transform: rotate(18deg);
+      }
+    }
+
+    @keyframes desktopLeftLeg {
+      0%, 100% {
+        transform: rotate(-8deg) translateY(0);
+      }
+
+      50% {
+        transform: rotate(10deg) translateY(-4px);
+      }
+    }
+
+    @keyframes desktopRightLeg {
+      0%, 100% {
+        transform: rotate(10deg) translateY(-4px);
+      }
+
+      50% {
+        transform: rotate(-8deg) translateY(0);
+      }
+    }
+
+    @keyframes desktopLeftEar {
+      0%, 86%, 100% {
+        transform: rotate(36deg);
+      }
+
+      90% {
+        transform: rotate(24deg);
+      }
+    }
+
+    @keyframes desktopRightEar {
+      0%, 82%, 100% {
+        transform: rotate(54deg);
+      }
+
+      88% {
+        transform: rotate(66deg);
+      }
+    }
+
+    @keyframes desktopBlink {
+      0%, 90%, 100% {
+        transform: scaleY(1);
+      }
+
+      94% {
+        transform: scaleY(0.12);
+      }
+    }
+
+    .fish-line {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin: 8px 0;
+      color: #be185d;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .fish-icon {
+      display: inline-block;
+      width: 36px;
+      height: 17px;
+      border-radius: 50% 42% 42% 50%;
+      background: #ffffff;
+      border: 2px solid #ffd1e5;
+      position: relative;
+      box-shadow: 0 4px 10px rgba(219, 39, 119, 0.12);
+    }
+
+    .fish-icon::before {
+      content: "";
+      position: absolute;
+      right: -10px;
+      top: 2px;
+      border-left: 12px solid #ffffff;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      filter: drop-shadow(1px 0 0 #ffd1e5);
+    }
+
+    .fish-icon::after {
+      content: "";
+      position: absolute;
+      left: 7px;
+      top: 5px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #be185d;
+    }
+
+    .pet-status {
+      color: #8a3a59;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .pet-status.danger {
+      color: #be123c;
+      font-weight: 900;
+    }
+
+    .content {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 34px;
+      border-radius: 32px;
+      background:
+        linear-gradient(rgba(255, 250, 219, 0.78), rgba(255, 250, 219, 0.78)),
+        radial-gradient(circle at 20px 20px, #ffe89a 0 5px, transparent 6px),
+        radial-gradient(circle at 8px 8px, rgba(255, 255, 255, 0.75) 0 4px, transparent 5px);
+      background-size: auto, 34px 34px, 52px 52px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9);
+      position: relative;
+      z-index: 1;
+    }
+
+    .page {
+      display: none;
+      width: 100%;
+    }
+
+    .page.active {
+      display: flex;
+      justify-content: center;
+    }
+
+    .card {
+      width: min(760px, 100%);
+      padding: 42px;
+      border-radius: 32px;
+      background: rgba(255, 255, 246, 0.96);
+      border: 2px solid #ffe08a;
+      box-shadow: 0 24px 70px rgba(202, 138, 4, 0.16);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before,
+    .card::after {
+      content: "";
+      position: absolute;
+      top: 12px;
+      width: 46px;
+      height: 46px;
+      background: #ffffff;
+      border: 2px solid #ff9bc8;
+      transform: rotate(45deg);
+      z-index: 0;
+    }
+
+    .card::before {
+      left: 32px;
+      border-radius: 12px 0 12px 0;
+    }
+
+    .card::after {
+      right: 32px;
+      border-radius: 0 12px 0 12px;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .kitty-bow {
+      width: 92px;
+      height: 48px;
+      margin: 0 auto 16px;
+      position: relative;
+    }
+
+    .kitty-bow::before,
+    .kitty-bow::after {
+      content: "";
+      position: absolute;
+      top: 6px;
+      width: 42px;
+      height: 36px;
+      border-radius: 50% 44% 50% 44%;
+      background: #ff4f93;
+      border: 3px solid #d81b60;
+    }
+
+    .kitty-bow::before {
+      left: 0;
+      transform: rotate(18deg);
+    }
+
+    .kitty-bow::after {
+      right: 0;
+      transform: rotate(-18deg);
+    }
+
+    .kitty-bow span {
+      position: absolute;
+      top: 11px;
+      left: 50%;
+      width: 28px;
+      height: 28px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #ff7ab6;
+      border: 3px solid #d81b60;
+      z-index: 2;
+    }
+
+    .water-icon {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffd1e5, #ff7ab6);
+      color: #ffffff;
+      font-size: 48px;
+      box-shadow: 0 14px 34px rgba(219, 39, 119, 0.24);
+    }
+
+    .page-icon {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffd1e5, #ff8ac0);
+      color: #ffffff;
+      font-size: 48px;
+      box-shadow: 0 14px 34px rgba(219, 39, 119, 0.22);
+    }
+
+    .card h2 {
+      margin-bottom: 10px;
+      color: #db2777;
+      font-size: 30px;
+    }
+
+    .status {
+      margin-bottom: 26px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .status span {
+      color: #ec4899;
+    }
+
+    .progress {
+      width: 100%;
+      height: 18px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #ffe4f1;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ff9bc8, #ec4899);
+      transition: width 0.3s ease;
+    }
+
+    .detail {
+      margin-top: 18px;
+      color: #64748b;
+      font-size: 15px;
+    }
+
+    .reset-button {
+      margin-top: 28px;
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 22px;
+      background: #ffe4f1;
+      color: #be185d;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .action-button {
+      margin-top: 26px;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 26px;
+      background: linear-gradient(135deg, #ff7ab6, #ec4899);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(219, 39, 119, 0.24);
+    }
+
+    .water-goal-form {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 22px auto 0;
+      flex-wrap: wrap;
+    }
+
+    .water-goal-form label {
+      color: #be185d;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .water-goal-input {
+      width: 120px;
+      border: 2px solid #ffc1dc;
+      border-radius: 999px;
+      padding: 10px 14px;
+      color: #9d174d;
+      background: #fff7fb;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+    }
+
+    .water-goal-input:focus {
+      border-color: #ec4899;
+      box-shadow: 0 0 0 4px rgba(236, 72, 153, 0.14);
+    }
+
+    .small-button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: #ffe4f1;
+      color: #be185d;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .exercise-grid,
+    .diet-grid,
+    .podcast-grid,
+    .style-grid,
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 28px;
+    }
+
+    .mini-card {
+      min-height: 130px;
+      padding: 22px 18px;
+      border-radius: 22px;
+      background: #fff0f7;
+      text-align: left;
+      border: 1px solid #ffc1dc;
+      box-shadow: 0 10px 24px rgba(219, 39, 119, 0.08);
+    }
+
+    .mini-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #be185d;
+      font-size: 18px;
+    }
+
+    .mini-card p {
+      color: #8a3a59;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .link-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .external-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: #ffffff;
+      color: #be185d;
+      border: 1px solid #ffc1dc;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .external-link:hover {
+      transform: translateY(-1px);
+      background: #ffe4f1;
+    }
+
+    .diet-grid .mini-card {
+      background: #fff0f7;
+      border-color: #ffc1dc;
+    }
+
+    .diet-grid .mini-card strong {
+      color: #db2777;
+    }
+
+    .podcast-grid .mini-card {
+      background: #fff1f9;
+      border-color: #f9a8d4;
+    }
+
+    .podcast-grid .mini-card strong {
+      color: #a21caf;
+    }
+
+    .style-grid .mini-card {
+      background: #fdf2f8;
+      border-color: #fbcfe8;
+    }
+
+    .style-grid .mini-card strong {
+      color: #be185d;
+    }
+
+    .book-grid .mini-card {
+      background: #fff7fb;
+      border-color: #fbcfe8;
+    }
+
+    .book-grid .mini-card strong {
+      color: #be185d;
+    }
+
+    .video-feed {
+      width: min(420px, 100%);
+      margin: 28px auto 0;
+      display: grid;
+      gap: 22px;
+    }
+
+    .video-card {
+      min-height: 620px;
+      border-radius: 34px;
+      overflow: hidden;
+      position: relative;
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.68)),
+        linear-gradient(135deg, #111827, #be185d);
+      box-shadow: 0 24px 58px rgba(111, 75, 31, 0.22);
+      border: 8px solid #1f2937;
+      text-align: left;
+      color: #ffffff;
+    }
+
+    .video-card::before {
+      content: "";
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      width: 78px;
+      height: 8px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.24);
+      z-index: 2;
+    }
+
+    .video-card.podcast {
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.72)),
+        radial-gradient(circle at 28% 25%, rgba(196, 181, 253, 0.9) 0 16%, transparent 17%),
+        linear-gradient(135deg, #312e81, #a21caf);
+    }
+
+    .video-card.style {
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.72)),
+        radial-gradient(circle at 26% 25%, rgba(251, 207, 232, 0.95) 0 16%, transparent 17%),
+        linear-gradient(135deg, #be185d, #f97316);
+    }
+
+    .video-card.book {
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.02), rgba(0, 0, 0, 0.72)),
+        radial-gradient(circle at 26% 25%, rgba(254, 240, 138, 0.95) 0 16%, transparent 17%),
+        linear-gradient(135deg, #854d0e, #15803d);
+    }
+
+    .embedded-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+      z-index: 0;
+      background: #111827;
+    }
+
+    .video-card.playing .embedded-video {
+      opacity: 0.86;
+    }
+
+    .video-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.68));
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .video-card.playing::after {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.48));
+    }
+
+    .video-badge {
+      position: absolute;
+      z-index: 3;
+      top: 34px;
+      left: 22px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .play-circle {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      top: 43%;
+      width: 82px;
+      height: 82px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      border: 0;
+      cursor: pointer;
+    }
+
+    .play-circle::after {
+      content: "";
+      position: absolute;
+      left: 34px;
+      top: 25px;
+      border-left: 25px solid #ffffff;
+      border-top: 16px solid transparent;
+      border-bottom: 16px solid transparent;
+    }
+
+    .video-card.playing .play-circle {
+      background: rgba(255, 255, 255, 0.34);
+      animation: playPulse 1.2s ease-in-out infinite;
+    }
+
+    .video-card.playing .play-circle::after {
+      left: 30px;
+      top: 25px;
+      width: 8px;
+      height: 32px;
+      border: 0;
+      border-left: 9px solid #ffffff;
+      border-right: 9px solid #ffffff;
+    }
+
+    @keyframes playPulse {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(1);
+      }
+
+      50% {
+        transform: translate(-50%, -50%) scale(1.08);
+      }
+    }
+
+    .video-actions {
+      position: absolute;
+      z-index: 4;
+      right: 18px;
+      bottom: 118px;
+      display: grid;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .video-action {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 22px;
+      backdrop-filter: blur(8px);
+      border: 0;
+      cursor: pointer;
+    }
+
+    .video-action.active {
+      background: rgba(255, 255, 255, 0.36);
+      color: #ffe89a;
+    }
+
+    .video-info {
+      position: absolute;
+      z-index: 3;
+      left: 22px;
+      right: 90px;
+      bottom: 28px;
+    }
+
+    .video-info strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 23px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .video-info p {
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .video-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .video-link {
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #be185d;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 900;
+      border: 0;
+      cursor: pointer;
+    }
+
+    .video-link.active {
+      background: #ffe89a;
+      color: #854d0e;
+    }
+
+    .internal-player-status {
+      margin-top: 10px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+
+    .media-page-card {
+      overflow: hidden;
+      overscroll-behavior-y: contain;
+      touch-action: pan-y;
+    }
+
+    .douyin-picker {
+      width: min(520px, 100%);
+      margin: 18px auto 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 10px;
+    }
+
+    .douyin-choice {
+      min-height: 238px;
+      aspect-ratio: 9 / 13;
+      padding: 12px;
+      border: 0;
+      border-radius: 14px;
+      color: #fff;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(17, 24, 39, 0.14);
+      background: linear-gradient(145deg, #111827, #be185d);
+      transform: translateZ(0);
+    }
+
+    .douyin-choice::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.28) 0 12%, transparent 13%),
+        radial-gradient(circle at 75% 36%, rgba(255, 255, 255, 0.16) 0 18%, transparent 19%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.03) 0%, rgba(0, 0, 0, 0.08) 48%, rgba(0, 0, 0, 0.72) 100%);
+      pointer-events: none;
+    }
+
+    .douyin-choice::after {
+      content: "";
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      z-index: 2;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background:
+        linear-gradient(90deg, transparent 0 35%, rgba(255, 255, 255, 0.92) 36% 62%, transparent 63%) center / 11px 12px no-repeat,
+        rgba(0, 0, 0, 0.32);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));
+    }
+
+    .douyin-choice:nth-child(even) {
+      min-height: 258px;
+      transform: translateY(18px);
+    }
+
+    .douyin-choice:nth-child(3n) {
+      min-height: 226px;
+    }
+
+    .douyin-choice.podcast {
+      background:
+        radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.2), transparent 24%),
+        linear-gradient(145deg, #1e1b4b, #581c87 48%, #be185d);
+    }
+
+    .douyin-choice.style {
+      background:
+        radial-gradient(circle at 36% 26%, rgba(255, 255, 255, 0.24), transparent 22%),
+        linear-gradient(145deg, #9d174d, #db2777 44%, #f97316);
+    }
+
+    .douyin-choice.book {
+      background:
+        radial-gradient(circle at 34% 22%, rgba(255, 255, 255, 0.2), transparent 22%),
+        linear-gradient(145deg, #713f12, #166534 48%, #0f766e);
+    }
+
+    .douyin-choice strong,
+    .douyin-choice small,
+    .choice-badge {
+      position: relative;
+      z-index: 1;
+    }
+
+    .choice-badge {
+      position: absolute;
+      left: 10px;
+      top: 10px;
+      display: inline-flex;
+      margin: 0;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.34);
+      backdrop-filter: blur(8px);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .douyin-choice strong {
+      display: block;
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 34px;
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.25;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .douyin-choice small {
+      display: block;
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .single-media-view {
+      width: min(520px, 100%);
+      margin: 24px auto 0;
+    }
+
+    .single-media-view[hidden] {
+      display: none;
+    }
+
+    .media-page-card.single-mode {
+      padding: 18px;
+      background: linear-gradient(180deg, #10131d, #1f1020);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .media-page-card.single-mode .kitty-bow,
+    .media-page-card.single-mode .page-icon,
+    .media-page-card.single-mode h2,
+    .media-page-card.single-mode > .detail,
+    .media-page-card.single-mode .pull-refresh-tip,
+    .media-page-card.single-mode .douyin-picker {
+      display: none;
+    }
+
+    .media-page-card.single-mode .single-media-view {
+      width: min(560px, 100%);
+      margin: 0 auto;
+    }
+
+    .media-page-card.single-mode .single-video-shell {
+      min-height: min(760px, 78vh);
+      border-width: 4px;
+      border-radius: 24px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
+    }
+
+    .media-page-card.single-mode .single-video {
+      min-height: min(760px, 78vh);
+    }
+
+    .media-page-card.single-mode .single-video-info {
+      margin-top: 10px;
+      background: rgba(17, 24, 39, 0.74);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .media-page-card.single-mode .single-video-info strong,
+    .media-page-card.single-mode .single-video-info p,
+    .media-page-card.single-mode .single-video-info span {
+      color: #fff;
+    }
+
+    .single-video-shell {
+      min-height: 620px;
+      border-radius: 34px;
+      overflow: hidden;
+      position: relative;
+      background: #111827;
+      border: 8px solid #1f2937;
+      box-shadow: 0 24px 58px rgba(111, 75, 31, 0.22);
+    }
+
+    .single-video {
+      width: 100%;
+      height: 100%;
+      min-height: 620px;
+      display: block;
+      background: #111827;
+      border: 0;
+      filter: brightness(var(--video-brightness, 1));
+    }
+
+    .gesture-zone {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      z-index: 4;
+      background: transparent;
+      touch-action: none;
+      pointer-events: none;
+    }
+
+    .gesture-zone.left {
+      left: 0;
+      width: 16%;
+    }
+
+    .gesture-zone.right {
+      right: 0;
+      width: 16%;
+    }
+
+    .gesture-zone.center {
+      display: none;
+    }
+
+    .gesture-indicator {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 7;
+      min-width: 150px;
+      transform: translate(-50%, -50%) scale(0.96);
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(17, 24, 39, 0.78);
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 42px rgba(17, 24, 39, 0.24);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .gesture-indicator.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .gesture-indicator strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .gesture-track {
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .gesture-fill {
+      display: block;
+      width: 50%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #ffb1c9, #ff5f92);
+    }
+
+    .single-back {
+      position: absolute;
+      left: 18px;
+      top: 18px;
+      z-index: 5;
+      border: 0;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.88);
+      color: #be185d;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .single-controls {
+      position: absolute;
+      left: auto;
+      right: 14px;
+      top: 14px;
+      bottom: auto;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: auto auto;
+      align-items: center;
+      gap: 8px;
+      width: auto;
+      max-width: calc(100% - 96px);
+      padding: 8px;
+      border-radius: 999px;
+      background: rgba(17, 24, 39, 0.58);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .single-video-shell:hover .single-controls,
+    .single-video-shell:focus-within .single-controls,
+    .single-video-shell.show-controls .single-controls {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .single-controls label {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .media-brightness {
+      display: none;
+    }
+
+    .single-controls input,
+    .single-controls select,
+    .media-fullscreen,
+    .media-next {
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 9px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #be185d;
+      font-weight: 900;
+    }
+
+    .media-fullscreen,
+    .media-next {
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-fullscreen {
+      width: 34px;
+      height: 26px;
+      padding: 0;
+      border-radius: 9px;
+      font-size: 0;
+      background:
+        linear-gradient(#be185d, #be185d) left 7px top 6px / 8px 2px no-repeat,
+        linear-gradient(#be185d, #be185d) left 7px top 6px / 2px 8px no-repeat,
+        linear-gradient(#be185d, #be185d) right 7px top 6px / 8px 2px no-repeat,
+        linear-gradient(#be185d, #be185d) right 7px top 6px / 2px 8px no-repeat,
+        linear-gradient(#be185d, #be185d) left 7px bottom 6px / 8px 2px no-repeat,
+        linear-gradient(#be185d, #be185d) left 7px bottom 6px / 2px 8px no-repeat,
+        linear-gradient(#be185d, #be185d) right 7px bottom 6px / 8px 2px no-repeat,
+        linear-gradient(#be185d, #be185d) right 7px bottom 6px / 2px 8px no-repeat,
+        rgba(255, 255, 255, 0.92);
+      flex: 0 0 auto;
+    }
+
+    .media-next {
+      width: auto;
+      min-width: 74px;
+      white-space: nowrap;
+    }
+
+    .single-video-shell.fake-fullscreen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      min-height: 100vh;
+      border-radius: 0;
+      border: none;
+      z-index: 99999;
+    }
+
+    .single-video-shell.fake-fullscreen .single-video {
+      min-height: 100vh;
+    }
+
+    .fake-fullscreen-exit {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 100000;
+      padding: 8px 16px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+
+    .single-video-info {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.76);
+      border: 1px solid #ffc1dc;
+      text-align: left;
+    }
+
+    .single-video-info strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #be185d;
+      font-size: 20px;
+    }
+
+    .single-video-info p {
+      color: #8a3a59;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .single-video-info span {
+      display: inline-flex;
+      margin-top: 10px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #ffe4f1;
+      color: #be185d;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .pull-refresh-tip {
+      width: min(520px, 100%);
+      margin: 4px auto 14px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: rgba(255, 228, 241, 0.78);
+      border: 1px dashed #ff9fc4;
+      color: #be185d;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .media-page-card.refresh-ready .pull-refresh-tip,
+    .media-page-card.refreshing .pull-refresh-tip {
+      transform: translateY(6px);
+      background: rgba(255, 209, 229, 0.95);
+    }
+
+    .media-page-card.single-mode .pull-refresh-tip {
+      display: none;
+    }
+
+    .calendar-wrap {
+      margin-top: 28px;
+      text-align: left;
+    }
+
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .calendar-title {
+      color: #db2777;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .calendar-nav {
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 14px;
+      background: #ffe4f1;
+      color: #be185d;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .calendar-weekdays,
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendar-weekdays {
+      margin-bottom: 8px;
+      color: #be185d;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .calendar-day {
+      min-height: 62px;
+      border: 1px solid #ffc1dc;
+      border-radius: 16px;
+      background: #fff7fb;
+      color: #9d174d;
+      font-weight: 800;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .calendar-day:hover,
+    .calendar-day.selected {
+      border-color: #f472b6;
+      background: #ffe4f1;
+    }
+
+    .calendar-day.today {
+      color: #ffffff;
+      background: #ec4899;
+      border-color: #ec4899;
+    }
+
+    .calendar-day.has-record::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      position: absolute;
+      left: 50%;
+      bottom: 9px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #ff4f93;
+    }
+
+    .calendar-empty {
+      min-height: 62px;
+    }
+
+    .record-summary {
+      margin-top: 24px;
+      padding: 20px;
+      border-radius: 18px;
+      background: #fff0f7;
+      border: 1px solid #ffc1dc;
+      text-align: left;
+    }
+
+    .record-summary h3 {
+      margin-bottom: 12px;
+      color: #be185d;
+      font-size: 20px;
+    }
+
+    .record-summary p {
+      margin-top: 8px;
+      color: #8a3a59;
+      line-height: 1.6;
+    }
+
+    .eat-button {
+      width: 100%;
+      margin-top: 16px;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: #ff7ab6;
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    .eat-button:hover {
+      transform: translateY(-1px);
+      background: #ec4899;
+    }
+
+    .eat-button.done {
+      background: #db2777;
+      cursor: default;
+    }
+
+    .eat-feedback {
+      display: none;
+      margin-top: 12px;
+      color: #db2777;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .mini-card.eaten {
+      background: #fff0f7;
+      border-color: #ff7ab6;
+    }
+
+    @media (max-width: 760px) {
+      .workspace {
+        padding: 10px;
+        gap: 10px;
+      }
+
+      .sidebar {
+        width: 160px;
+        padding: 14px 10px;
+        border-radius: 20px;
+      }
+
+      .sidebar h1 {
+        font-size: 18px;
+        margin-bottom: 14px;
+      }
+
+      .menu-button {
+        padding: 12px 10px;
+        font-size: 14px;
+        margin-bottom: 8px;
+        border-radius: 12px;
+      }
+
+
+      .menu-button.has-progress {
+        gap: 6px;
+        padding-bottom: 10px;
+      }
+
+      .menu-progress-track {
+        height: 5px;
+      }
+
+      .nav-progress {
+        padding: 6px 8px 8px;
+        margin-bottom: 8px;
+      }
+
+      .nav-progress-label {
+        font-size: 10px;
+      }
+
+      .nav-progress-track {
+        height: 6px;
+      }
+
+      .hint {
+        font-size: 10px;
+        margin-top: 8px;
+      }
+
+      .pet-panel {
+        padding: 10px 6px;
+        margin-top: 10px;
+      }
+
+      .pet-panel h2 {
+        font-size: 13px;
+      }
+
+      .golden-cat.realistic {
+        width: 130px;
+        height: 130px;
+        margin: 4px auto 6px;
+      }
+
+      .cat-photo {
+        width: 110px;
+        height: 110px;
+        border-radius: 18px;
+      }
+
+      .fish-line {
+        font-size: 11px;
+      }
+
+      .pet-status {
+        font-size: 10px;
+      }
+
+      .card {
+        padding: 18px 12px;
+      }
+
+      .card h2 {
+        font-size: 18px;
+      }
+
+      .video-card {
+        min-height: 420px;
+        border-width: 4px;
+        border-radius: 22px;
+      }
+
+
+      .douyin-picker {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .douyin-choice {
+        min-height: 205px;
+        padding: 10px;
+        border-radius: 13px;
+      }
+
+      .douyin-choice:nth-child(even) {
+        min-height: 205px;
+        transform: none;
+      }
+
+      .choice-badge {
+        padding: 4px 7px;
+        font-size: 10px;
+      }
+
+      .douyin-choice strong {
+        bottom: 31px;
+        font-size: 14px;
+      }
+
+      .douyin-choice small {
+        bottom: 12px;
+        font-size: 10px;
+      }
+
+      .single-video-shell {
+        min-height: 430px;
+        border-width: 4px;
+        border-radius: 22px;
+      }
+
+      .single-video {
+        min-height: 430px;
+      }
+
+      .single-controls {
+        top: 10px;
+        right: 10px;
+        grid-template-columns: auto auto;
+        gap: 6px;
+        max-width: calc(100% - 86px);
+        padding: 6px;
+      }
+
+      .single-controls label {
+        font-size: 10px;
+      }
+
+      .single-video-info {
+        padding: 12px;
+      }
+
+      .video-info strong {
+        font-size: 16px;
+      }
+
+      .video-info p {
+        font-size: 11px;
+      }
+
+      .video-badge {
+        font-size: 10px;
+        padding: 5px 8px;
+      }
+
+      .play-circle {
+        width: 56px;
+        height: 56px;
+      }
+
+      .play-circle::after {
+        left: 22px;
+        top: 16px;
+        border-left-width: 18px;
+        border-top-width: 12px;
+        border-bottom-width: 12px;
+      }
+
+      .video-action {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+      }
+
+      .water-goal-form {
+        gap: 6px;
+      }
+
+      .water-goal-input {
+        width: 80px;
+        padding: 6px 8px;
+        font-size: 13px;
+      }
+
+      .small-button {
+        padding: 6px 10px;
+        font-size: 12px;
+      }
+
+      .exercise-grid,
+      .diet-grid,
+      .podcast-grid,
+      .style-grid,
+      .book-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .mini-card {
+        min-height: 100px;
+        padding: 14px 12px;
+        border-radius: 14px;
+      }
+
+      .mini-card strong {
+        font-size: 14px;
+      }
+
+      .mini-card p {
+        font-size: 12px;
+      }
+
+      .calendar-wrap {
+        padding: 12px;
+      }
+
+      .calendar-day {
+        min-height: 36px;
+        font-size: 12px;
+      }
+
+      .record-summary {
+        padding: 14px;
+      }
+
+      .page-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 22px;
+      }
+    }
+
+    /* 森林树洞主题覆盖：固定左侧竖向导航 + 奶油白森林绿木纹风 */
+    body {
+      background:
+        radial-gradient(circle at 12% 18%, rgba(244, 222, 150, 0.36) 0 70px, transparent 71px),
+        radial-gradient(circle at 82% 12%, rgba(255, 247, 199, 0.34) 0 56px, transparent 57px),
+        radial-gradient(circle at 72% 82%, rgba(133, 171, 105, 0.22) 0 86px, transparent 87px),
+        linear-gradient(115deg, rgba(47, 95, 58, 0.16), rgba(255, 250, 231, 0.9) 44%, rgba(180, 126, 70, 0.16)),
+        #f8efd8;
+      color: #2d3f2f;
+      letter-spacing: 0.2px;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    body::before {
+      left: 335px;
+      top: 34px;
+      width: 118px;
+      height: 64px;
+      background:
+        radial-gradient(ellipse at 18% 55%, #7fa35a 0 14px, transparent 15px),
+        radial-gradient(ellipse at 42% 38%, #5f8b45 0 18px, transparent 19px),
+        radial-gradient(ellipse at 72% 54%, #88ad62 0 16px, transparent 17px);
+      filter: drop-shadow(0 5px 7px rgba(47, 95, 58, 0.14));
+      transform: rotate(-8deg);
+    }
+
+    body::after {
+      right: 38px;
+      bottom: 42px;
+      width: 126px;
+      height: 82px;
+      background:
+        radial-gradient(ellipse at 30% 70%, #c97845 0 16px, transparent 17px),
+        radial-gradient(ellipse at 62% 72%, #f4d9aa 0 12px, transparent 13px),
+        radial-gradient(ellipse at 30% 45%, #fff3e0 0 22px, transparent 23px),
+        linear-gradient(130deg, transparent 0 42%, #7a4d2a 43% 54%, transparent 55%);
+      transform: rotate(9deg);
+    }
+
+    .workspace {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: stretch;
+      gap: 22px;
+      padding: 22px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.14), transparent),
+        repeating-linear-gradient(90deg, rgba(126, 82, 43, 0.05) 0 1px, transparent 1px 14px);
+    }
+
+    .sidebar {
+      flex: 0 0 286px !important;
+      width: 286px !important;
+      min-width: 250px;
+      height: calc(100vh - 44px);
+      position: sticky;
+      top: 22px;
+      padding: 22px 18px;
+      border-radius: 30px;
+      background:
+        linear-gradient(180deg, rgba(255, 249, 229, 0.94), rgba(239, 224, 189, 0.94)),
+        repeating-linear-gradient(90deg, rgba(120, 82, 43, 0.14) 0 2px, transparent 2px 19px);
+      border: 2px solid rgba(112, 79, 45, 0.26);
+      box-shadow: 0 18px 44px rgba(65, 84, 48, 0.2);
+      overflow-y: auto;
+    }
+
+    .sidebar::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 23px;
+      border: 1px dashed rgba(47, 95, 58, 0.22);
+      pointer-events: none;
+    }
+
+    .sidebar::after {
+      width: 88px;
+      height: 62px;
+      left: auto;
+      right: 14px;
+      bottom: 14px;
+      border-radius: 18px 18px 9px 9px;
+      background:
+        linear-gradient(135deg, transparent 0 43%, #7a4d2a 44% 56%, transparent 57%),
+        linear-gradient(#9a6a3b, #7a4d2a);
+      opacity: 0.28;
+      transform: rotate(-3deg);
+    }
+
+    .sidebar h1 {
+      color: #2f5f3a;
+      font-size: 24px;
+      margin-bottom: 20px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .menu-button {
+      background: rgba(255, 250, 231, 0.86);
+      color: #315b38;
+      border: 1px solid rgba(74, 111, 67, 0.18);
+      box-shadow: 0 8px 18px rgba(67, 93, 54, 0.08);
+      font-size: 16px;
+    }
+
+    .menu-button:hover,
+    .menu-button.active {
+      background: linear-gradient(135deg, #315f3b, #5f8b45);
+      color: #fff9e8;
+      box-shadow: 0 14px 28px rgba(47, 95, 58, 0.22);
+    }
+
+    .menu-progress-track,
+    .nav-progress-track {
+      background: #eadcbc;
+      border-color: rgba(71, 96, 54, 0.24);
+    }
+
+    .menu-progress-bar,
+    .nav-progress-bar {
+      background: linear-gradient(90deg, #6b8f4e, #315f3b);
+    }
+
+    .hint,
+    .nav-progress-label {
+      color: #4f6b3f;
+    }
+
+    .nav-progress,
+    .pet-panel {
+      background: rgba(255, 250, 231, 0.72);
+      border-color: rgba(71, 96, 54, 0.22);
+      box-shadow: 0 8px 18px rgba(67, 93, 54, 0.08);
+    }
+
+    .pet-panel h2 {
+      color: #315f3b;
+    }
+
+    .content {
+      flex: 1 1 auto;
+      min-width: 0;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 30px;
+      border-radius: 34px;
+      background:
+        radial-gradient(circle at 18% 10%, rgba(255, 255, 230, 0.58) 0 80px, transparent 81px),
+        radial-gradient(circle at 90% 22%, rgba(122, 156, 86, 0.16) 0 90px, transparent 91px),
+        linear-gradient(180deg, rgba(255, 252, 238, 0.9), rgba(244, 232, 201, 0.9));
+      box-shadow: inset 0 0 0 1px rgba(99, 124, 79, 0.16), 0 20px 56px rgba(65, 84, 48, 0.14);
+    }
+
+    .page.active {
+      align-items: flex-start;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255, 252, 238, 0.97), rgba(249, 238, 207, 0.97));
+      border-color: rgba(112, 79, 45, 0.18);
+      box-shadow: 0 22px 54px rgba(67, 93, 54, 0.14);
+    }
+
+    .card::before {
+      left: 28px;
+      top: 18px;
+      width: 54px;
+      height: 34px;
+      border: 0;
+      border-radius: 50% 50% 45% 45%;
+      background: radial-gradient(ellipse at 50% 70%, #c66f44 0 12px, transparent 13px), #f4d9aa;
+      transform: rotate(-9deg);
+      opacity: 0.65;
+    }
+
+    .card::after {
+      right: 28px;
+      top: 24px;
+      width: 58px;
+      height: 28px;
+      border: 0;
+      border-radius: 999px;
+      background: radial-gradient(ellipse at 24% 50%, #749c52 0 15px, transparent 16px), radial-gradient(ellipse at 62% 50%, #9abc69 0 13px, transparent 14px);
+      transform: rotate(12deg);
+      opacity: 0.58;
+    }
+
+    .card h2,
+    .calendar-title {
+      color: #315f3b;
+    }
+
+    .detail,
+    .mini-card p,
+    .single-video-info p {
+      color: #586849;
+    }
+
+    .page-icon,
+    .kitty-bow {
+      display: none;
+    }
+
+    .golden-cat,
+    .realistic-cat-frame,
+    .realistic-cat-img {
+      display: block !important;
+    }
+
+    .pet-panel::before,
+    .pet-panel::after {
+      content: none !important;
+      display: none !important;
+    }
+
+    .mini-card,
+    .record-summary,
+    .single-video-info,
+    .calendar-day {
+      background: rgba(255, 250, 231, 0.9);
+      border-color: rgba(112, 79, 45, 0.18);
+      color: #315f3b;
+    }
+
+    .action-button,
+    .small-button,
+    .eat-button,
+    .calendar-nav {
+      background: linear-gradient(135deg, #5f8b45, #315f3b);
+      color: #fff9e8;
+      border: 0;
+    }
+
+    .pull-refresh-tip,
+    .single-video-info span {
+      background: rgba(231, 220, 183, 0.76);
+      border-color: rgba(95, 139, 69, 0.28);
+      color: #315f3b;
+    }
+
+    .media-page-card.single-mode {
+      background: linear-gradient(180deg, #2d422f, #182719);
+      border-color: rgba(244, 232, 201, 0.2);
+    }
+
+    .media-fullscreen {
+      background:
+        linear-gradient(#315f3b, #315f3b) left 7px top 6px / 8px 2px no-repeat,
+        linear-gradient(#315f3b, #315f3b) left 7px top 6px / 2px 8px no-repeat,
+        linear-gradient(#315f3b, #315f3b) right 7px top 6px / 8px 2px no-repeat,
+        linear-gradient(#315f3b, #315f3b) right 7px top 6px / 2px 8px no-repeat,
+        linear-gradient(#315f3b, #315f3b) left 7px bottom 6px / 8px 2px no-repeat,
+        linear-gradient(#315f3b, #315f3b) left 7px bottom 6px / 2px 8px no-repeat,
+        linear-gradient(#315f3b, #315f3b) right 7px bottom 6px / 8px 2px no-repeat,
+        linear-gradient(#315f3b, #315f3b) right 7px bottom 6px / 2px 8px no-repeat,
+        rgba(255, 250, 231, 0.94);
+    }
+
+    .media-next,
+    .single-back {
+      background: rgba(255, 250, 231, 0.94);
+      color: #315f3b;
+    }
+
+    @media (max-width: 760px) {
+      .workspace {
+        flex-direction: row !important;
+        padding: 10px;
+        gap: 10px;
+        overflow-x: hidden;
+      }
+
+      .sidebar {
+        flex: 0 0 132px !important;
+        width: 132px !important;
+        min-width: 132px;
+        height: calc(100vh - 20px);
+        top: 10px;
+        padding: 14px 8px;
+        border-radius: 22px;
+      }
+
+      .sidebar h1 {
+        font-size: 14px;
+        white-space: normal;
+        line-height: 1.3;
+        margin-bottom: 12px;
+      }
+
+      .menu-button {
+        padding: 11px 8px;
+        margin-bottom: 8px;
+        font-size: 12px;
+        border-radius: 13px;
+      }
+
+      .content {
+        padding: 12px;
+        border-radius: 22px;
+      }
+
+      .card {
+        padding: 20px 12px;
+        border-radius: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="workspace">
+    <aside class="sidebar">
+      <h1>小孙健康工作台</h1>
+      <button class="menu-button has-progress active" data-page="waterPage">
+        <span class="menu-button-label"><span>喝水</span><span id="waterNavProgressText">0%</span></span>
+        <span class="menu-progress-track"><span class="menu-progress-bar" id="waterNavProgressBar"></span></span>
+      </button>
+      <button class="menu-button has-progress" data-page="exercisePage">
+        <span class="menu-button-label"><span>运动</span><span id="exerciseNavProgressText">0%</span></span>
+        <span class="menu-progress-track"><span class="menu-progress-bar" id="exerciseNavProgressBar"></span></span>
+      </button>
+      <button class="menu-button has-progress" data-page="dietPage">
+        <span class="menu-button-label"><span>饮食</span><span id="dietNavProgressText">0%</span></span>
+        <span class="menu-progress-track"><span class="menu-progress-bar" id="dietNavProgressBar"></span></span>
+      </button>
+      <button class="menu-button" data-page="podcastPage">播客精选</button>
+      <button class="menu-button" data-page="stylePage">妆容穿搭</button>
+      <button class="menu-button" data-page="bookPage">读书推荐</button>
+      <button class="menu-button" data-page="recordPage">每日记录</button>
+      <p class="hint">点击左侧按钮，右侧会切换到对应页面。</p>
+      <div class="pet-panel">
+        <h2>工作台宠物</h2>
+        <div class="golden-cat realistic" aria-label="现实生活中的金渐层猫咪宠物">
+          <img class="cat-photo" src="./assets/pet_golden_cat.jpg" alt="现实生活中的金渐层猫咪" />
+        </div>
+        <div class="fish-line">
+          <span class="fish-icon"></span>
+          <span>白色小鱼：<span id="fishCount">0</span> 条</span>
+        </div>
+        <p class="pet-status" id="petStatus">完成今日喝水、运动和三项饮食各 3 次，可获得一条小鱼。</p>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="page active" id="waterPage">
+        <div class="card">
+          <div class="kitty-bow"><span></span></div>
+          <div class="water-icon">💧</div>
+          <h2>每日饮水 🎀</h2>
+          <p class="status">已喝 <span id="currentWater">0</span>/<span id="targetWater">2000</span>ML</p>
+          <div class="progress" aria-label="饮水进度">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+          <p class="detail" id="detailText">还差 2000ML，继续加油。</p>
+          <div class="water-goal-form">
+            <label for="waterGoalInput">每日目标</label>
+            <input class="water-goal-input" id="waterGoalInput" type="number" min="250" step="50" value="2000" />
+            <span>ML</span>
+            <button class="small-button" id="saveWaterGoalButton">保存目标</button>
+          </div>
+          <div class="water-goal-form">
+            <label for="drinkAmountInput">本次饮水</label>
+            <input class="water-goal-input" id="drinkAmountInput" type="number" min="1" step="10" value="250" />
+            <span>ML</span>
+          </div>
+          <button class="action-button" id="drinkButton">记录喝水</button>
+          <button class="reset-button" id="resetButton">重置今日记录</button>
+        </div>
+      </div>
+
+      <div class="page" id="exercisePage">
+        <div class="card">
+          <div class="kitty-bow"><span></span></div>
+          <div class="page-icon">🏃</div>
+          <h2>运动页面 🎀</h2>
+          <p class="status">今日运动 <span id="exerciseMinutes">0</span>/30 分钟</p>
+          <div class="progress" aria-label="运动进度">
+            <div class="progress-bar" id="exerciseProgressBar"></div>
+          </div>
+          <p class="detail" id="exerciseDetailText">还差 30 分钟，动起来更健康。</p>
+          <button class="action-button" id="exerciseButton">记录运动 10 分钟</button>
+
+          <div class="exercise-grid">
+            <div class="mini-card">
+              <strong>快走</strong>
+              <p>适合日常轻运动，帮助提高活动量。</p>
+            </div>
+            <div class="mini-card">
+              <strong>拉伸</strong>
+              <p>久坐后放松肩颈和腿部，缓解疲劳。</p>
+            </div>
+            <div class="mini-card">
+              <strong>力量训练</strong>
+              <p>增强肌肉力量，保持更好的身体状态。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="dietPage">
+        <div class="card">
+          <div class="kitty-bow"><span></span></div>
+          <div class="page-icon">🍽️</div>
+          <h2>饮食界面 🎀</h2>
+          <p class="detail">今日饮食补充清单，可以用于记录每天需要关注的营养补充。</p>
+
+          <div class="diet-grid">
+            <div class="mini-card">
+              <strong>富铁软糖</strong>
+              <p>关注铁元素补充，适合放入每日饮食提醒。</p>
+              <button class="eat-button">记录食用</button>
+              <div class="eat-feedback">今日已食用 0/3 次</div>
+            </div>
+            <div class="mini-card">
+              <strong>维生素B2</strong>
+              <p>记录维生素补充情况，帮助形成稳定习惯。</p>
+              <button class="eat-button">记录食用</button>
+              <div class="eat-feedback">今日已食用 0/3 次</div>
+            </div>
+            <div class="mini-card">
+              <strong>美白胶囊</strong>
+              <p>作为每日护理补充项，方便统一查看。</p>
+              <button class="eat-button">记录食用</button>
+              <div class="eat-feedback">今日已食用 0/3 次</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="podcastPage">
+        <div class="card media-page-card" data-media-section="podcast">
+          <div class="kitty-bow"><span></span></div>
+          <div class="page-icon">🎧</div>
+          <h2>播客精选 🎀</h2>
+          <p class="detail">进入后在工作台内观看视频；双指向内滑动回到选择页，声音请用播放器自带喇叭/音量按钮开启。</p>
+
+          <div class="pull-refresh-tip">下拉刷新一批播客视频</div>
+          <div class="douyin-picker" aria-label="播客视频类型选择">
+            <button class="douyin-choice podcast" type="button" data-media-choice data-title="声东击西｜科技人文" data-desc="声东击西视频播客，讨论科技与人文交叉话题，适合通勤收听。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV1hm4qeSEEx&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>科技人文</strong>
+              <small>声东击西</small>
+            </button>
+            <button class="douyin-choice podcast" type="button" data-media-choice data-title="忽左忽右｜文化历史" data-desc="忽左忽右文化沙龙类播客，适合想听深度对话的时候。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV1h2Z9YWEc8&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>文化历史</strong>
+              <small>忽左忽右</small>
+            </button>
+            <button class="douyin-choice podcast" type="button" data-media-choice data-title="不合时宜｜女性视角" data-desc="从女性视角讨论社会议题与个人选择，追踪女性成长研究。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV1Qc2LYnENn&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>女性视角</strong>
+              <small>不合时宜</small>
+            </button>
+            <button class="douyin-choice podcast" type="button" data-media-choice data-title="故事FM｜真实故事" data-desc="真实人物故事纪录播客，适合睡前陪伴。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV15fjqzxEXA&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>真实故事</strong>
+              <small>故事FM</small>
+            </button>
+          </div>
+
+          <div class="single-media-view" hidden>
+            <div class="single-video-shell">
+              <iframe class="single-video" src="" frameborder="0" scrolling="no" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen></iframe>
+              <div class="gesture-zone left" data-gesture="brightness" aria-hidden="true"></div>
+              <div class="gesture-zone center" data-gesture="next" aria-hidden="true"></div>
+              <div class="gesture-zone right" data-gesture="volume" aria-hidden="true"></div>
+              <div class="gesture-indicator" aria-hidden="true">
+                <strong></strong>
+                <div class="gesture-track"><span class="gesture-fill"></span></div>
+              </div>
+              <button class="single-back" type="button" data-media-back>返回双排</button>
+              <div class="single-controls" aria-label="视频控制">
+                <input class="media-brightness" type="range" min="0.5" max="1.5" step="0.05" value="1" />
+                <button class="media-fullscreen" type="button" aria-label="全屏"></button>
+                <button class="media-next" type="button">下一个</button>
+              </div>
+            </div>
+            <div class="single-video-info">
+              <strong></strong>
+              <p></p>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="stylePage">
+        <div class="card media-page-card" data-media-section="style">
+          <div class="kitty-bow"><span></span></div>
+          <div class="page-icon">💄</div>
+          <h2>妆容穿搭 🎀</h2>
+          <p class="detail">进入后在工作台内观看视频；双指向内滑动回到选择页，声音请用播放器自带喇叭/音量按钮开启。</p>
+
+          <div class="pull-refresh-tip">下拉刷新一批妆容穿搭视频</div>
+          <div class="douyin-picker" aria-label="妆容穿搭视频类型选择">
+            <button class="douyin-choice style" type="button" data-media-choice data-title="清透日常妆教程" data-desc="5分钟新手清透淡妆全妆跟练，无需双眼皮和假睫毛，适合上班上学。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV1qdd8BQEsY&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>清透日常妆</strong>
+              <small>快速出门</small>
+            </button>
+            <button class="douyin-choice style" type="button" data-media-choice data-title="简约通勤穿搭" data-desc="优衣库基础款一周通勤穿搭，干净显高不重样。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV1UEjbzDExc&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>通勤穿搭</strong>
+              <small>基础款</small>
+            </button>
+            <button class="douyin-choice style" type="button" data-media-choice data-title="温柔约会妆" data-desc="韩系温柔冰透妆，低饱和粉杏配色，适合约会出游。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV1yxGe6iEYn&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>温柔约会妆</strong>
+              <small>约会感</small>
+            </button>
+            <button class="douyin-choice style" type="button" data-media-choice data-title="甜酷显瘦穿搭" data-desc="小个子甜酷风穿搭灵感，材质碰撞显高显瘦。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV1MaSoBaEx4&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>甜酷穿搭</strong>
+              <small>显瘦拍照</small>
+            </button>
+          </div>
+
+          <div class="single-media-view" hidden>
+            <div class="single-video-shell">
+              <iframe class="single-video" src="" frameborder="0" scrolling="no" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen></iframe>
+              <div class="gesture-zone left" data-gesture="brightness" aria-hidden="true"></div>
+              <div class="gesture-zone center" data-gesture="next" aria-hidden="true"></div>
+              <div class="gesture-zone right" data-gesture="volume" aria-hidden="true"></div>
+              <div class="gesture-indicator" aria-hidden="true">
+                <strong></strong>
+                <div class="gesture-track"><span class="gesture-fill"></span></div>
+              </div>
+              <button class="single-back" type="button" data-media-back>返回双排</button>
+              <div class="single-controls" aria-label="视频控制">
+                <input class="media-brightness" type="range" min="0.5" max="1.5" step="0.05" value="1" />
+                <button class="media-fullscreen" type="button" aria-label="全屏"></button>
+                <button class="media-next" type="button">下一个</button>
+              </div>
+            </div>
+            <div class="single-video-info">
+              <strong></strong>
+              <p></p>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="bookPage">
+        <div class="card media-page-card" data-media-section="book">
+          <div class="kitty-bow"><span></span></div>
+          <div class="page-icon">📚</div>
+          <h2>读书推荐 🎀</h2>
+          <p class="detail">进入后在工作台内观看视频；双指向内滑动回到选择页，声音请用播放器自带喇叭/音量按钮开启。</p>
+
+          <div class="pull-refresh-tip">下拉刷新一批读书视频</div>
+          <div class="douyin-picker" aria-label="读书视频类型选择">
+            <button class="douyin-choice book" type="button" data-media-choice data-title="《被讨厌的勇气》" data-desc="3小时系统拆解阿德勒心理学，课题分离与被讨厌的自由。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV1bw7Bz7EbD&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>自我成长</strong>
+              <small>被讨厌的勇气</small>
+            </button>
+            <button class="douyin-choice book" type="button" data-media-choice data-title="《蛤蟆先生去看心理医生》" data-desc="围绕情绪觉察与人生坐标，深度解读蛤蟆先生的心理蜕变。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV1Dia4zsEbz&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>治愈心理</strong>
+              <small>蛤蟆先生</small>
+            </button>
+            <button class="douyin-choice book" type="button" data-media-choice data-title="6本高分女性书单｜所有女孩去翻烂它们！" data-desc="6本高分女性向文学作品推荐，适合日常阅读与成长。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV1Rc4UeDEKe&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>女性生活</strong>
+              <small>成长书单</small>
+            </button>
+            <button class="douyin-choice book" type="button" data-media-choice data-title="80min精讲《被讨厌的勇气》一切烦恼来自人际关系，【目的论】瞬间改变你的命运" data-desc="围绕目的论和人际关系，讲解如何减少精神内耗。" data-video="https://player.bilibili.com/player.html?isOutside=true&bvid=BV1ZL4SeFEUF&page=1&high_quality=1&autoplay=0&danmaku=0" data-platform="B站">
+              <span class="choice-badge">B站</span>
+              <strong>心理成长</strong>
+              <small>80分钟</small>
+            </button>
+          </div>
+
+          <div class="single-media-view" hidden>
+            <div class="single-video-shell">
+              <iframe class="single-video" src="" frameborder="0" scrolling="no" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="no-referrer-when-downgrade" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen></iframe>
+              <div class="gesture-zone left" data-gesture="brightness" aria-hidden="true"></div>
+              <div class="gesture-zone center" data-gesture="next" aria-hidden="true"></div>
+              <div class="gesture-zone right" data-gesture="volume" aria-hidden="true"></div>
+              <div class="gesture-indicator" aria-hidden="true">
+                <strong></strong>
+                <div class="gesture-track"><span class="gesture-fill"></span></div>
+              </div>
+              <button class="single-back" type="button" data-media-back>返回双排</button>
+              <div class="single-controls" aria-label="视频控制">
+                <input class="media-brightness" type="range" min="0.5" max="1.5" step="0.05" value="1" />
+                <button class="media-fullscreen" type="button" aria-label="全屏"></button>
+                <button class="media-next" type="button">下一个</button>
+              </div>
+            </div>
+            <div class="single-video-info">
+              <strong></strong>
+              <p></p>
+              <span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page" id="recordPage">
+        <div class="card">
+          <div class="kitty-bow"><span></span></div>
+          <div class="page-icon">📅</div>
+          <h2>每日记录 🎀</h2>
+          <p class="detail">日历会跟随现实日期，点击任意一天查看当天在小孙健康工作台的操作记录。</p>
+
+          <div class="calendar-wrap">
+            <div class="calendar-header">
+              <button class="calendar-nav" id="prevMonthButton">上个月</button>
+              <div class="calendar-title" id="calendarTitle"></div>
+              <button class="calendar-nav" id="nextMonthButton">下个月</button>
+            </div>
+            <div class="calendar-weekdays">
+              <span>日</span>
+              <span>一</span>
+              <span>二</span>
+              <span>三</span>
+              <span>四</span>
+              <span>五</span>
+              <span>六</span>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </div>
+
+          <div class="record-summary" id="recordSummary">
+            <h3 id="selectedDateTitle"></h3>
+            <p id="selectedWaterText"></p>
+            <p id="selectedExerciseText"></p>
+            <p id="selectedDietText"></p>
+            <p id="selectedPetText"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const pageButtons = document.querySelectorAll(".menu-button");
+    const pages = document.querySelectorAll(".page");
+
+    const waterGoalStorageKey = "healthDashboardWaterGoal";
+    let targetWater = Number(localStorage.getItem(waterGoalStorageKey)) || 2000;
+    const targetExerciseMinutes = 30;
+    const exerciseAmount = 10;
+    const maxDietCount = 3;
+    const dietItems = ["富铁软糖", "维生素B2", "美白胶囊"];
+    const storageKey = "healthDashboardDailyRecords";
+    const petStorageKey = "healthDashboardPetState";
+
+    let records = JSON.parse(localStorage.getItem(storageKey) || "{}");
+    let petState = JSON.parse(localStorage.getItem(petStorageKey) || '{"fish":0,"alive":true,"lastVisitDate":""}');
+    let calendarCursor = new Date();
+    let selectedDateKey = formatDateKey(new Date());
+    let currentWater = 0;
+    let currentExerciseMinutes = 0;
+
+    const currentWaterEl = document.getElementById("currentWater");
+    const targetWaterEl = document.getElementById("targetWater");
+    const waterGoalInputEl = document.getElementById("waterGoalInput");
+    const saveWaterGoalButtonEl = document.getElementById("saveWaterGoalButton");
+    const progressBarEl = document.getElementById("progressBar");
+    const detailTextEl = document.getElementById("detailText");
+    const drinkButtonEl = document.getElementById("drinkButton");
+    const drinkAmountInputEl = document.getElementById("drinkAmountInput");
+    const resetButtonEl = document.getElementById("resetButton");
+    const exerciseMinutesEl = document.getElementById("exerciseMinutes");
+    const exerciseProgressBarEl = document.getElementById("exerciseProgressBar");
+    const exerciseDetailTextEl = document.getElementById("exerciseDetailText");
+    const exerciseButtonEl = document.getElementById("exerciseButton");
+    const eatButtons = document.querySelectorAll(".eat-button");
+    const calendarTitleEl = document.getElementById("calendarTitle");
+    const calendarGridEl = document.getElementById("calendarGrid");
+    const prevMonthButtonEl = document.getElementById("prevMonthButton");
+    const nextMonthButtonEl = document.getElementById("nextMonthButton");
+    const selectedDateTitleEl = document.getElementById("selectedDateTitle");
+    const selectedWaterTextEl = document.getElementById("selectedWaterText");
+    const selectedExerciseTextEl = document.getElementById("selectedExerciseText");
+    const selectedDietTextEl = document.getElementById("selectedDietText");
+    const selectedPetTextEl = document.getElementById("selectedPetText");
+    const fishCountEl = document.getElementById("fishCount");
+    const petStatusEl = document.getElementById("petStatus");
+    const waterNavProgressTextEl = document.getElementById("waterNavProgressText");
+    const waterNavProgressBarEl = document.getElementById("waterNavProgressBar");
+    const exerciseNavProgressTextEl = document.getElementById("exerciseNavProgressText");
+    const exerciseNavProgressBarEl = document.getElementById("exerciseNavProgressBar");
+    const dietNavProgressTextEl = document.getElementById("dietNavProgressText");
+    const dietNavProgressBarEl = document.getElementById("dietNavProgressBar");
+
+    targetWaterEl.textContent = targetWater;
+    waterGoalInputEl.value = targetWater;
+
+    pageButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const targetPageId = button.dataset.page;
+
+        pageButtons.forEach((item) => item.classList.remove("active"));
+        pages.forEach((page) => page.classList.remove("active"));
+
+        button.classList.add("active");
+        const targetPage = document.getElementById(targetPageId);
+        targetPage.classList.add("active");
+        const mediaCard = targetPage.querySelector(".media-page-card");
+        if (mediaCard) {
+          openRecommendedMedia(mediaCard, 0);
+        }
+      });
+    });
+
+    function formatDateKey(date) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function formatDateText(dateKey) {
+      const [year, month, day] = dateKey.split("-");
+      return `${year}年${Number(month)}月${Number(day)}日`;
+    }
+
+    function getRecord(dateKey) {
+      if (!records[dateKey]) {
+        records[dateKey] = {
+          water: 0,
+          exercise: 0,
+          diet: {},
+          awardedFish: false
+        };
+      }
+
+      if (typeof records[dateKey].awardedFish !== "boolean") {
+        records[dateKey].awardedFish = false;
+      }
+
+      dietItems.forEach((item) => {
+        if (typeof records[dateKey].diet[item] === "boolean") {
+          records[dateKey].diet[item] = records[dateKey].diet[item] ? 1 : 0;
+        }
+
+        if (typeof records[dateKey].diet[item] !== "number") {
+          records[dateKey].diet[item] = 0;
+        }
+
+        records[dateKey].diet[item] = Math.min(Math.max(records[dateKey].diet[item], 0), maxDietCount);
+      });
+
+      return records[dateKey];
+    }
+
+    function saveRecords() {
+      localStorage.setItem(storageKey, JSON.stringify(records));
+    }
+
+    function savePetState() {
+      localStorage.setItem(petStorageKey, JSON.stringify(petState));
+    }
+
+    function todayKey() {
+      return formatDateKey(new Date());
+    }
+
+    function hasRecord(dateKey) {
+      const record = records[dateKey];
+      if (!record) {
+        return false;
+      }
+
+      return record.water > 0 || record.exercise > 0 || Object.values(record.diet || {}).some(Boolean);
+    }
+
+    function isTaskComplete(dateKey) {
+      const record = getRecord(dateKey);
+      const waterDone = record.water >= targetWater;
+      const exerciseDone = record.exercise >= targetExerciseMinutes;
+      const dietDone = dietItems.every((item) => record.diet[item] >= maxDietCount);
+      return waterDone && exerciseDone && dietDone;
+    }
+
+    function addDays(date, days) {
+      const nextDate = new Date(date);
+      nextDate.setDate(nextDate.getDate() + days);
+      return nextDate;
+    }
+
+    function checkMissedDays() {
+      const currentTodayKey = todayKey();
+
+      if (!petState.lastVisitDate) {
+        petState.lastVisitDate = currentTodayKey;
+        savePetState();
+        return;
+      }
+
+      let cursor = addDays(new Date(`${petState.lastVisitDate}T00:00:00`), 1);
+      const todayDate = new Date(`${currentTodayKey}T00:00:00`);
+
+      while (cursor < todayDate && petState.alive) {
+        const dateKey = formatDateKey(cursor);
+
+        if (!isTaskComplete(dateKey)) {
+          if (petState.fish > 0) {
+            petState.fish -= 1;
+          } else {
+            petState.alive = false;
+          }
+        }
+
+        cursor = addDays(cursor, 1);
+      }
+
+      petState.lastVisitDate = currentTodayKey;
+      savePetState();
+    }
+
+    function maybeAwardFish() {
+      const dateKey = todayKey();
+      const record = getRecord(dateKey);
+
+      if (petState.alive && isTaskComplete(dateKey) && !record.awardedFish) {
+        petState.fish += 1;
+        record.awardedFish = true;
+        saveRecords();
+        savePetState();
+      } else if (record.awardedFish && !isTaskComplete(dateKey)) {
+        petState.fish = Math.max(petState.fish - 1, 0);
+        record.awardedFish = false;
+        saveRecords();
+        savePetState();
+      }
+    }
+
+    function renderPetStatus() {
+      const todayComplete = isTaskComplete(todayKey());
+      fishCountEl.textContent = petState.fish;
+      petStatusEl.classList.toggle("danger", !petState.alive || (!todayComplete && petState.fish === 0));
+
+      if (!petState.alive) {
+        petStatusEl.textContent = "猫咪已经因为没有足够的小鱼饿死了。之后可以清除浏览器记录重新开始照顾它。";
+      } else if (todayComplete) {
+        petStatusEl.textContent = "今日任务全部完成，猫咪获得了一条白色小鱼，正在开心吃饭。";
+      } else if (petState.fish === 0) {
+        petStatusEl.textContent = "猫咪很饿，今天要完成喝水目标、运动 30 分钟、三项饮食各 3 次，才能获得白色小鱼。";
+      } else {
+        petStatusEl.textContent = "猫咪还有小鱼库存，但每天都要完成喝水、运动和三项饮食各 3 次，避免食物不够。";
+      }
+    }
+
+    function loadTodayState() {
+      const record = getRecord(todayKey());
+      currentWater = record.water;
+      currentExerciseMinutes = record.exercise;
+      renderWaterStatus();
+      renderExerciseStatus();
+      renderDietStatus();
+      renderNavProgress();
+      maybeAwardFish();
+      renderPetStatus();
+    }
+
+    function syncTodayRecord() {
+      const record = getRecord(todayKey());
+      record.water = currentWater;
+      record.exercise = currentExerciseMinutes;
+      saveRecords();
+      maybeAwardFish();
+      renderPetStatus();
+      renderNavProgress();
+      renderCalendar();
+      renderSelectedRecord();
+    }
+
+    function renderWaterStatus() {
+      const progress = Math.min((currentWater / targetWater) * 100, 100);
+      const remaining = Math.max(targetWater - currentWater, 0);
+
+      currentWaterEl.textContent = currentWater;
+      progressBarEl.style.width = `${progress}%`;
+
+      if (remaining === 0) {
+        detailTextEl.textContent = "今日饮水目标已完成。";
+      } else {
+        detailTextEl.textContent = `还差 ${remaining}ML，继续加油。`;
+      }
+    }
+
+    function renderExerciseStatus() {
+      const progress = Math.min((currentExerciseMinutes / targetExerciseMinutes) * 100, 100);
+      const remaining = Math.max(targetExerciseMinutes - currentExerciseMinutes, 0);
+
+      exerciseMinutesEl.textContent = currentExerciseMinutes;
+      exerciseProgressBarEl.style.width = `${progress}%`;
+
+      if (remaining === 0) {
+        exerciseDetailTextEl.textContent = "今日运动目标已完成。";
+      } else {
+        exerciseDetailTextEl.textContent = `还差 ${remaining} 分钟，动起来更健康。`;
+      }
+    }
+
+    function renderDietStatus() {
+      const record = getRecord(todayKey());
+
+      eatButtons.forEach((button) => {
+        const card = button.closest(".mini-card");
+        const itemName = card.querySelector("strong").textContent;
+        const feedback = card.querySelector(".eat-feedback");
+        const eatCount = record.diet[itemName] || 0;
+        const isCompleted = eatCount >= maxDietCount;
+
+        card.classList.toggle("eaten", eatCount > 0);
+        button.classList.toggle("done", isCompleted);
+        button.textContent = isCompleted ? "今日已满 3 次" : `记录食用（${eatCount}/3）`;
+        feedback.textContent = `今日已食用 ${eatCount}/${maxDietCount} 次`;
+        feedback.style.display = "block";
+        button.disabled = isCompleted;
+      });
+    }
+
+    function renderNavProgress() {
+      const record = getRecord(todayKey());
+      const waterProgress = Math.min((currentWater / targetWater) * 100, 100);
+      const exerciseProgress = Math.min((currentExerciseMinutes / targetExerciseMinutes) * 100, 100);
+      const totalDietCount = dietItems.reduce((sum, item) => sum + (record.diet[item] || 0), 0);
+      const dietProgress = Math.min((totalDietCount / (dietItems.length * maxDietCount)) * 100, 100);
+
+      waterNavProgressTextEl.textContent = `${Math.round(waterProgress)}%`;
+      waterNavProgressBarEl.style.width = `${waterProgress}%`;
+      exerciseNavProgressTextEl.textContent = `${Math.round(exerciseProgress)}%`;
+      exerciseNavProgressBarEl.style.width = `${exerciseProgress}%`;
+      dietNavProgressTextEl.textContent = `${Math.round(dietProgress)}%`;
+      dietNavProgressBarEl.style.width = `${dietProgress}%`;
+    }
+
+    function renderCalendar() {
+      const year = calendarCursor.getFullYear();
+      const month = calendarCursor.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const today = todayKey();
+
+      calendarTitleEl.textContent = `${year}年${month + 1}月`;
+      calendarGridEl.innerHTML = "";
+
+      for (let i = 0; i < firstDay.getDay(); i += 1) {
+        const emptyCell = document.createElement("div");
+        emptyCell.className = "calendar-empty";
+        calendarGridEl.appendChild(emptyCell);
+      }
+
+      for (let day = 1; day <= daysInMonth; day += 1) {
+        const date = new Date(year, month, day);
+        const dateKey = formatDateKey(date);
+        const dayButton = document.createElement("button");
+
+        dayButton.className = "calendar-day";
+        dayButton.textContent = day;
+
+        if (dateKey === today) {
+          dayButton.classList.add("today");
+        }
+
+        if (dateKey === selectedDateKey) {
+          dayButton.classList.add("selected");
+        }
+
+        if (hasRecord(dateKey)) {
+          dayButton.classList.add("has-record");
+        }
+
+        dayButton.addEventListener("click", () => {
+          selectedDateKey = dateKey;
+          renderCalendar();
+          renderSelectedRecord();
+        });
+
+        calendarGridEl.appendChild(dayButton);
+      }
+    }
+
+    function renderSelectedRecord() {
+      const record = getRecord(selectedDateKey);
+      const dietText = dietItems
+        .map((item) => `${item} ${record.diet[item] || 0}/${maxDietCount} 次`)
+        .join("；");
+
+      selectedDateTitleEl.textContent = formatDateText(selectedDateKey);
+      selectedWaterTextEl.textContent = `饮水：已喝 ${record.water || 0}/${targetWater}ML`;
+      selectedExerciseTextEl.textContent = `运动：已运动 ${record.exercise || 0}/${targetExerciseMinutes} 分钟`;
+      selectedDietTextEl.textContent = `饮食：${dietText}`;
+      selectedPetTextEl.textContent = `宠物小鱼：${record.awardedFish ? "已获得 1 条白色小鱼" : "未获得小鱼"}`;
+    }
+
+    drinkButtonEl.addEventListener("click", () => {
+      const drinkAmount = Number(drinkAmountInputEl.value);
+
+      if (!Number.isFinite(drinkAmount) || drinkAmount <= 0) {
+        drinkAmountInputEl.value = 250;
+        drinkAmountInputEl.focus();
+        return;
+      }
+
+      currentWater += Math.round(drinkAmount);
+      renderWaterStatus();
+      syncTodayRecord();
+    });
+
+    resetButtonEl.addEventListener("click", () => {
+      currentWater = 0;
+      renderWaterStatus();
+      syncTodayRecord();
+    });
+
+    saveWaterGoalButtonEl.addEventListener("click", () => {
+      const nextTarget = Number(waterGoalInputEl.value);
+
+      if (!Number.isFinite(nextTarget) || nextTarget < 250) {
+        waterGoalInputEl.value = targetWater;
+        waterGoalInputEl.focus();
+        return;
+      }
+
+      targetWater = Math.round(nextTarget);
+      localStorage.setItem(waterGoalStorageKey, String(targetWater));
+      targetWaterEl.textContent = targetWater;
+      waterGoalInputEl.value = targetWater;
+      renderWaterStatus();
+      syncTodayRecord();
+    });
+
+    exerciseButtonEl.addEventListener("click", () => {
+      currentExerciseMinutes = Math.min(currentExerciseMinutes + exerciseAmount, targetExerciseMinutes);
+      renderExerciseStatus();
+      syncTodayRecord();
+    });
+
+    eatButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const card = button.closest(".mini-card");
+        const itemName = card.querySelector("strong").textContent;
+        const record = getRecord(todayKey());
+
+        record.diet[itemName] = Math.min((record.diet[itemName] || 0) + 1, maxDietCount);
+        saveRecords();
+        maybeAwardFish();
+        renderPetStatus();
+        renderDietStatus();
+        renderNavProgress();
+        renderCalendar();
+        renderSelectedRecord();
+      });
+    });
+
+    prevMonthButtonEl.addEventListener("click", () => {
+      calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() - 1, 1);
+      renderCalendar();
+    });
+
+    nextMonthButtonEl.addEventListener("click", () => {
+      calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 1);
+      renderCalendar();
+    });
+
+    const mediaCards = Array.from(document.querySelectorAll(".media-page-card"));
+    const controlHideTimers = new WeakMap();
+    const indicatorHideTimers = new WeakMap();
+    const mediaState = new WeakMap();
+    const mediaPools = {
+      podcast: [
+        { title: "【中期】另一位「底层叙事」副总统候选人沃尔兹：哈里斯和民主党的政治考量｜ 2024美国大选", desc: "声东击西视频播客，讨论科技与人文交叉话题，适合通勤收听。", bvid: "BV1hm4qeSEEx", tag: "科技人文", sub: "声东击西", cover: "./assets/covers/BV1hm4qeSEEx.jpg" },
+        { title: "大家好，播客「忽左忽右」入驻B站啦！", desc: "忽左忽右文化沙龙类播客，适合想听深度对话的时候。", bvid: "BV1h2Z9YWEc8", tag: "文化历史", sub: "忽左忽右", cover: "./assets/covers/BV1h2Z9YWEc8.jpg" },
+        { title: "（真实反焦虑）追踪142位女性50年！哪些选择改变了我们的一生？| 不合时宜EP4", desc: "从女性视角讨论社会议题与个人选择，追踪女性成长研究。", bvid: "BV1Qc2LYnENn", tag: "女性视角", sub: "不合时宜", cover: "./assets/covers/BV1Qc2LYnENn.jpg" },
+        { title: "老安：王小波唯一的访谈纪录片，是我去他家里拍的｜故事FM视频播客", desc: "真实人物故事纪录播客，适合睡前陪伴。", bvid: "BV15fjqzxEXA", tag: "真实故事", sub: "故事FM", cover: "./assets/covers/BV15fjqzxEXA.jpg" },
+        { title: "大选夜加更：特朗普迎来他的 2.0 时代｜2024美国大选", desc: "声东击西视频播客，适合想听国际议题和深度对话时观看。", bvid: "BV1LwD2YdEp3", tag: "国际观察", sub: "声东击西", cover: "./assets/covers/BV1LwD2YdEp3.jpg" },
+        { title: "一个视频看懂美国大选制度", desc: "长视频讲解类内容，适合补充理解播客中的公共议题。", bvid: "BV1D7yaYoE4B", tag: "公共议题", sub: "制度解析", cover: "./assets/covers/BV1D7yaYoE4B.jpg" },
+        { title: "万字解析哈里斯是如何输掉美国大选的", desc: "深度分析类视频，适合当作播客式背景内容观看。", bvid: "BV1saDqY5Ew8", tag: "深度分析", sub: "公共讨论", cover: "./assets/covers/BV1saDqY5Ew8.jpg" },
+        { title: "美国大选胜负已分？特朗普、哈里斯谁将笑到最后？【牧杂谈】", desc: "适合碎片时间观看的时事解读内容。", bvid: "BV1BNSdYDE8b", tag: "热点解读", sub: "视频播客", cover: "./assets/covers/BV1BNSdYDE8b.jpg" }
+      ],
+      style: [
+        { title: "5min新手清透淡妆全妆跟练版不用贴双眼皮、假睫毛！非常适合上班的淡妆妆容全过程跟练来了，码住学习", desc: "5分钟新手清透淡妆全妆跟练，无需双眼皮和假睫毛，适合上班上学。", bvid: "BV1qdd8BQEsY", tag: "清透日常妆", sub: "快速出门", cover: "./assets/covers/BV1qdd8BQEsY.jpg" },
+        { title: "优衣库一周通勤穿搭 | 干净显高不重样‼️", desc: "优衣库基础款一周通勤穿搭，干净显高不重样。", bvid: "BV1UEjbzDExc", tag: "通勤穿搭", sub: "基础款", cover: "./assets/covers/BV1UEjbzDExc.jpg" },
+        { title: "【豆豆】妆教 | 韩系温柔冰透妆 | 10分钟快速显化你的美貌", desc: "韩系温柔冰透妆，低饱和粉杏配色，适合约会出游。", bvid: "BV1yxGe6iEYn", tag: "温柔约会妆", sub: "约会感", cover: "./assets/covers/BV1yxGe6iEYn.jpg" },
+        { title: "甜酷松弛|这位ins博主把小个子穿搭玩明白了", desc: "小个子甜酷风穿搭灵感，材质碰撞显高显瘦。", bvid: "BV1MaSoBaEx4", tag: "甜酷穿搭", sub: "显瘦拍照", cover: "./assets/covers/BV1MaSoBaEx4.jpg" },
+        { title: "5min快速出门｜都来试试这个万能淡妆", desc: "万能淡妆教程，适合日常快速上妆。", bvid: "BV1jX7D6DEc7", tag: "快速淡妆", sub: "5分钟", cover: "./assets/covers/BV1jX7D6DEc7.jpg" },
+        { title: "无美颜 这才是普通人10min快速出门妆", desc: "现实感妆容教程，适合新手跟练。", bvid: "BV1KG4y1e7Rn", tag: "日常妆", sub: "10分钟", cover: "./assets/covers/BV1KG4y1e7Rn.jpg" },
+        { title: "学生党五分钟出门妆", desc: "学生党快速出门妆，轻薄自然。", bvid: "BV1i44y177Dt", tag: "学生妆", sub: "快速出门", cover: "./assets/covers/BV1i44y177Dt.jpg" },
+        { title: "关于我愿意用一辈子的伪素颜四件套！超精简", desc: "自然伪素颜思路，适合低负担日常妆。", bvid: "BV1Ue4y1U7FW", tag: "伪素颜", sub: "精简妆", cover: "./assets/covers/BV1Ue4y1U7FW.jpg" }
+      ],
+      book: [
+        { title: "【可能是B站最全拆解】《被讨厌的勇气》3小时系统课：从理论到实践，彻底掌握“被讨厌的自由”", desc: "3小时系统拆解阿德勒心理学，课题分离与被讨厌的自由。", bvid: "BV1bw7Bz7EbD", tag: "自我成长", sub: "被讨厌的勇气", cover: "./assets/covers/BV1bw7Bz7EbD.jpg" },
+        { title: "听懂《蛤蟆先生去看心理医生》，提升情绪、自我状态与人生坐标的深度解读", desc: "围绕情绪觉察与人生坐标，深度解读蛤蟆先生的心理蜕变。", bvid: "BV1Dia4zsEbz", tag: "治愈心理", sub: "蛤蟆先生", cover: "./assets/covers/BV1Dia4zsEbz.jpg" },
+        { title: "6本高分女性书单｜所有女孩去翻烂它们！", desc: "6本高分女性向文学作品推荐，适合日常阅读与成长。", bvid: "BV1Rc4UeDEKe", tag: "女性生活", sub: "成长书单", cover: "./assets/covers/BV1Rc4UeDEKe.jpg" },
+        { title: "80min精讲《被讨厌的勇气》一切烦恼来自人际关系，【目的论】瞬间改变你的命运", desc: "围绕目的论和人际关系，讲解如何减少精神内耗。", bvid: "BV1ZL4SeFEUF", tag: "心理成长", sub: "80分钟", cover: "./assets/covers/BV1ZL4SeFEUF.jpg" },
+        { title: "《被讨厌的勇气》有声书｜心理学系列", desc: "心理学系列有声内容，适合安静时段观看。", bvid: "BV1EF411G7t9", tag: "有声书", sub: "心理学", cover: "./assets/covers/BV1EF411G7t9.jpg" },
+        { title: "如果把《被讨厌的勇气》浓缩成5句话", desc: "短时间理解书中核心观点。", bvid: "BV1FL411v7Se", tag: "浓缩解读", sub: "5句话", cover: "./assets/covers/BV1FL411v7Se.jpg" },
+        { title: "阿德勒《理解人性》| 真正的成熟是看透人性", desc: "围绕阿德勒心理学和人性洞察的读书内容。", bvid: "BV1cPWNzbEXG", tag: "人性洞察", sub: "阿德勒", cover: "./assets/covers/BV1cPWNzbEXG.jpg" }
+      ]
+    };
+
+    function bilibiliEmbedUrl(bvid) {
+      return `https://player.bilibili.com/player.html?isOutside=true&bvid=${bvid}&page=1&high_quality=1&autoplay=0&muted=0&danmaku=0&as_wide=1`;
+    }
+
+    function shuffleItems(items) {
+      const list = [...items];
+      for (let index = list.length - 1; index > 0; index -= 1) {
+        const nextIndex = Math.floor(Math.random() * (index + 1));
+        [list[index], list[nextIndex]] = [list[nextIndex], list[index]];
+      }
+      return list;
+    }
+
+    function mediaCoverBackground(section, index) {
+      const palettes = {
+        podcast: [
+          ["#1e1b4b", "#4c1d95", "#9d174d"],
+          ["#172554", "#2563eb", "#7c2d12"],
+          ["#312e81", "#86198f", "#be123c"],
+          ["#0f172a", "#334155", "#7f1d1d"]
+        ],
+        style: [
+          ["#831843", "#db2777", "#f97316"],
+          ["#9f1239", "#fb7185", "#f59e0b"],
+          ["#7f1d1d", "#e11d48", "#fbbf24"],
+          ["#581c87", "#c026d3", "#fb7185"]
+        ],
+        book: [
+          ["#713f12", "#166534", "#0f766e"],
+          ["#3f2f16", "#6b8f4e", "#b7791f"],
+          ["#14532d", "#4d7c0f", "#854d0e"],
+          ["#1f2937", "#47603a", "#a16207"]
+        ]
+      };
+      const [deep, middle, warm] = (palettes[section] || palettes.podcast)[index % 4];
+      return `
+        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.34) 0 18%, transparent 19%),
+        radial-gradient(circle at 72% 35%, rgba(255, 255, 255, 0.14) 0 21%, transparent 22%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.18) 48%, rgba(0, 0, 0, 0.78) 100%),
+        linear-gradient(145deg, ${deep}, ${middle} 52%, ${warm})
+      `;
+    }
+
+    function renderMediaChoices(card, items) {
+      const choices = Array.from(card.querySelectorAll("[data-media-choice]"));
+      const section = card.dataset.mediaSection;
+      choices.forEach((choice, index) => {
+        const item = items[index % items.length];
+        choice.dataset.title = item.title;
+        choice.dataset.desc = item.desc;
+        choice.dataset.video = bilibiliEmbedUrl(item.bvid);
+        choice.dataset.bvid = item.bvid;
+        choice.dataset.platform = "B站";
+        choice.removeAttribute("data-link");
+        choice.style.background = item.cover
+          ? `linear-gradient(180deg, rgba(0, 0, 0, 0.02) 0%, rgba(0, 0, 0, 0.18) 48%, rgba(0, 0, 0, 0.82) 100%), url("${item.cover}") center / cover no-repeat`
+          : mediaCoverBackground(section, index);
+        choice.querySelector(".choice-badge").textContent = item.tag;
+        choice.querySelector("strong").textContent = item.title;
+        choice.querySelector("small").textContent = item.sub;
+      });
+    }
+
+    function ensureMediaState(card) {
+      const section = card.dataset.mediaSection;
+      let state = mediaState.get(card);
+      if (!state) {
+        state = {
+          queue: shuffleItems(mediaPools[section] || []),
+          index: 0
+        };
+        mediaState.set(card, state);
+      }
+      return state;
+    }
+
+    function openMediaItem(card, item) {
+      const picker = card.querySelector(".douyin-picker");
+      const singleView = card.querySelector(".single-media-view");
+      const video = card.querySelector(".single-video");
+      const titleEl = card.querySelector(".single-video-info strong");
+      const descEl = card.querySelector(".single-video-info p");
+      const platformEl = card.querySelector(".single-video-info span");
+      const brightnessEl = card.querySelector(".media-brightness");
+
+      stopAllSingleVideos(video);
+      picker.hidden = true;
+      singleView.hidden = false;
+      card.classList.add("single-mode");
+
+      video.src = bilibiliEmbedUrl(item.bvid);
+      video.style.setProperty("--video-brightness", brightnessEl.value || 1);
+      titleEl.textContent = item.title;
+      descEl.textContent = item.desc;
+      platformEl.textContent = "仅在工作台内观看，声音请用播放器自带音量按钮开启";
+
+      showShellControls(card.querySelector(".single-video-shell"));
+    }
+
+    function openRecommendedMedia(card, direction = 1) {
+      const state = ensureMediaState(card);
+      if (!state.queue.length) {
+        return;
+      }
+
+      if (direction > 0 && card.querySelector(".single-media-view").hidden === false) {
+        state.index = (state.index + 1) % state.queue.length;
+      }
+
+      openMediaItem(card, state.queue[state.index]);
+    }
+
+    function refreshMediaChoices(card) {
+      const section = card.dataset.mediaSection;
+      const pool = mediaPools[section] || [];
+      if (!pool.length) {
+        return;
+      }
+
+      renderMediaChoices(card, shuffleItems(pool).slice(0, 4));
+      mediaState.set(card, { queue: shuffleItems(pool), index: 0 });
+      const tip = card.querySelector(".pull-refresh-tip");
+      if (tip) {
+        tip.textContent = "已刷新一批新视频，选择一个开始观看";
+        setTimeout(() => {
+          tip.textContent = section === "podcast" ? "下拉刷新一批播客视频" : section === "style" ? "下拉刷新一批妆容穿搭视频" : "下拉刷新一批读书视频";
+        }, 1800);
+      }
+    }
+
+    function setupPullRefresh(card) {
+      let startY = 0;
+      let isPulling = false;
+      let hasRefreshed = false;
+      const tip = card.querySelector(".pull-refresh-tip");
+
+      card.addEventListener("pointerdown", (event) => {
+        if (!card.querySelector(".single-media-view").hidden || event.target.closest("[data-media-choice], .single-video-shell, .single-controls, input, button")) {
+          return;
+        }
+
+        startY = event.clientY;
+        isPulling = true;
+        hasRefreshed = false;
+      });
+
+      card.addEventListener("pointermove", (event) => {
+        if (!isPulling) {
+          return;
+        }
+
+        const distance = event.clientY - startY;
+        if (distance > 35) {
+          card.classList.add(distance > 80 ? "refresh-ready" : "refreshing");
+          if (tip) {
+            tip.textContent = distance > 80 ? "松开刷新一批新视频" : "继续下拉刷新视频";
+          }
+        }
+
+        if (distance > 92 && !hasRefreshed) {
+          hasRefreshed = true;
+          refreshMediaChoices(card);
+        }
+      });
+
+      ["pointerup", "pointercancel", "pointerleave"].forEach((eventName) => {
+        card.addEventListener(eventName, () => {
+          if (!isPulling) {
+            return;
+          }
+
+          isPulling = false;
+          card.classList.remove("refreshing", "refresh-ready");
+          if (!hasRefreshed && tip) {
+            const section = card.dataset.mediaSection;
+            tip.textContent = section === "podcast" ? "下拉刷新一批播客视频" : section === "style" ? "下拉刷新一批妆容穿搭视频" : "下拉刷新一批读书视频";
+          }
+        });
+      });
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function showShellControls(shell) {
+      clearTimeout(controlHideTimers.get(shell));
+      shell.classList.add("show-controls");
+      controlHideTimers.set(
+        shell,
+        setTimeout(() => shell.classList.remove("show-controls"), 2600)
+      );
+    }
+
+    function showGestureIndicator(shell, type, value) {
+      const indicator = shell.querySelector(".gesture-indicator");
+      const label = indicator.querySelector("strong");
+      const fill = indicator.querySelector(".gesture-fill");
+      const percent = Math.round(value * 100);
+
+      label.textContent = type === "brightness" ? `亮度 ${percent}%` : `音量 ${percent}%`;
+      fill.style.width = `${percent}%`;
+      clearTimeout(indicatorHideTimers.get(indicator));
+      indicator.classList.add("show");
+      indicatorHideTimers.set(
+        indicator,
+        setTimeout(() => indicator.classList.remove("show"), 1400)
+      );
+    }
+
+    function stopAllSingleVideos(exceptVideo = null) {
+      document.querySelectorAll(".single-video").forEach((video) => {
+        if (video !== exceptVideo && video.tagName === "IFRAME") {
+          video.src = "";
+        }
+      });
+    }
+
+    function openSingleMedia(card, choice) {
+      const item = {
+        title: choice.dataset.title || choice.querySelector("strong")?.textContent || "视频",
+        desc: choice.dataset.desc || "正在工作台内观看视频。",
+        bvid: choice.dataset.bvid || (choice.dataset.video.match(/bvid=([^&]+)/) || [])[1]
+      };
+      const state = ensureMediaState(card);
+      const matchedIndex = state.queue.findIndex((media) => media.bvid === item.bvid);
+      if (matchedIndex >= 0) {
+        state.index = matchedIndex;
+      }
+      openMediaItem(card, item);
+    }
+
+    function closeSingleMedia(card) {
+      const picker = card.querySelector(".douyin-picker");
+      const singleView = card.querySelector(".single-media-view");
+      const video = card.querySelector(".single-video");
+      const shellEl = card.querySelector(".single-video-shell");
+      if (shellEl && shellEl.classList.contains("fake-fullscreen")) {
+        shellEl.classList.remove("fake-fullscreen");
+        document.body.style.overflow = "";
+        const exitBtn = shellEl.querySelector(".fake-fullscreen-exit");
+        if (exitBtn) exitBtn.remove();
+      }
+      video.src = "";
+      singleView.hidden = true;
+      picker.hidden = false;
+      card.classList.remove("single-mode");
+    }
+
+    mediaCards.forEach((card) => {
+      const video = card.querySelector(".single-video");
+      const brightnessEl = card.querySelector(".media-brightness");
+      const fullscreenBtn = card.querySelector(".media-fullscreen");
+      const nextBtn = card.querySelector(".media-next");
+      const backBtn = card.querySelector("[data-media-back]");
+      const shell = card.querySelector(".single-video-shell");
+      const section = card.dataset.mediaSection;
+
+      renderMediaChoices(card, (mediaPools[section] || []).slice(0, 4));
+      setupPullRefresh(card);
+
+      card.querySelectorAll("[data-media-choice]").forEach((choice) => {
+        choice.addEventListener("click", () => openSingleMedia(card, choice));
+      });
+
+      backBtn.addEventListener("click", () => closeSingleMedia(card));
+
+      brightnessEl.addEventListener("input", () => {
+        video.style.setProperty("--video-brightness", brightnessEl.value);
+        showGestureIndicator(shell, "brightness", Number(brightnessEl.value) / 1.5);
+        showShellControls(shell);
+      });
+
+      function toggleFakeFullscreen() {
+        if (shell.classList.contains("fake-fullscreen")) {
+          shell.classList.remove("fake-fullscreen");
+          document.body.style.overflow = "";
+          const exitBtn = shell.querySelector(".fake-fullscreen-exit");
+          if (exitBtn) exitBtn.remove();
+        } else {
+          shell.classList.add("fake-fullscreen");
+          document.body.style.overflow = "hidden";
+          const exitBtn = document.createElement("button");
+          exitBtn.className = "fake-fullscreen-exit";
+          exitBtn.type = "button";
+          exitBtn.textContent = "退出全屏";
+          exitBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleFakeFullscreen();
+          });
+          shell.appendChild(exitBtn);
+        }
+      }
+
+      fullscreenBtn.addEventListener("click", () => {
+        showShellControls(shell);
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        if (shell.classList.contains("fake-fullscreen")) {
+          toggleFakeFullscreen();
+          return;
+        }
+        if (isIOS) {
+          toggleFakeFullscreen();
+        } else if (shell.requestFullscreen) {
+          shell.requestFullscreen().catch(() => {
+            toggleFakeFullscreen();
+          });
+        } else if (video.webkitEnterFullscreen) {
+          video.webkitEnterFullscreen();
+        } else {
+          toggleFakeFullscreen();
+        }
+      });
+
+      nextBtn.addEventListener("click", () => {
+        openRecommendedMedia(card, 1);
+      });
+
+      shell.addEventListener("pointerdown", () => showShellControls(shell));
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && shell.classList.contains("fake-fullscreen")) {
+          toggleFakeFullscreen();
+        }
+      });
+
+      let pinchStartDistance = 0;
+      shell.addEventListener("touchstart", (event) => {
+        if (event.touches.length === 2) {
+          const [firstTouch, secondTouch] = event.touches;
+          pinchStartDistance = Math.hypot(
+            firstTouch.clientX - secondTouch.clientX,
+            firstTouch.clientY - secondTouch.clientY
+          );
+        }
+      }, { passive: true });
+
+      shell.addEventListener("touchmove", (event) => {
+        if (event.touches.length !== 2 || !pinchStartDistance) {
+          return;
+        }
+
+        const [firstTouch, secondTouch] = event.touches;
+        const currentDistance = Math.hypot(
+          firstTouch.clientX - secondTouch.clientX,
+          firstTouch.clientY - secondTouch.clientY
+        );
+
+        if (pinchStartDistance - currentDistance > 46) {
+          pinchStartDistance = 0;
+          closeSingleMedia(card);
+        }
+      }, { passive: true });
+
+      shell.addEventListener("touchend", () => {
+        pinchStartDistance = 0;
+      }, { passive: true });
+
+      shell.querySelectorAll(".gesture-zone").forEach((zone) => {
+        let startY = 0;
+        let startValue = 1;
+        let gestureType = zone.dataset.gesture;
+        let isDragging = false;
+
+        zone.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          isDragging = true;
+          if (zone.setPointerCapture) {
+            try {
+              zone.setPointerCapture(event.pointerId);
+            } catch (error) {}
+          }
+          startY = event.clientY;
+          startValue =
+            gestureType === "brightness"
+              ? Number(brightnessEl.value || 1)
+              : Number(card.dataset.mediaVolume || 0.75);
+          showShellControls(shell);
+          if (gestureType === "volume") {
+            showGestureIndicator(
+              shell,
+              gestureType,
+              startValue
+            );
+          }
+        });
+
+        zone.addEventListener("pointermove", (event) => {
+          if (!isDragging) {
+            return;
+          }
+
+          const distance = event.clientY - startY;
+          if (gestureType === "next") {
+            if (distance > 92) {
+              isDragging = false;
+              openRecommendedMedia(card, 1);
+            }
+            return;
+          }
+
+          const nextValue = clamp(startValue + (startY - event.clientY) / 260, 0, gestureType === "brightness" ? 1.5 : 1);
+
+          if (gestureType === "brightness") {
+            if (Math.abs(startY - event.clientY) < 18) {
+              return;
+            }
+            const brightness = Math.max(nextValue, 0.5);
+            brightnessEl.value = brightness.toFixed(2);
+            video.style.setProperty("--video-brightness", brightnessEl.value);
+            showGestureIndicator(shell, "brightness", brightness / 1.5);
+          } else {
+            card.dataset.mediaVolume = nextValue.toFixed(2);
+            try {
+              video.contentWindow.postMessage(JSON.stringify({ action: "volume", value: nextValue }), "*");
+            } catch (e) {}
+            showGestureIndicator(shell, "volume", nextValue);
+          }
+
+          showShellControls(shell);
+        });
+
+        zone.addEventListener("pointerup", (event) => {
+          isDragging = false;
+          if (zone.hasPointerCapture && zone.hasPointerCapture(event.pointerId)) {
+            zone.releasePointerCapture(event.pointerId);
+          }
+        });
+
+        zone.addEventListener("pointercancel", () => {
+          isDragging = false;
+        });
+      });
+    });
+
+    checkMissedDays();
+    loadTodayState();
+    renderCalendar();
+    renderSelectedRecord();
+    renderPetStatus();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
